@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Project Genesis — Prototype</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#0b1020;touch-action:none;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+  #game{position:fixed;inset:0;display:block}
+  .btn{position:fixed;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);
+    border:2px solid rgba(255,255,255,.35);color:#fff;font-size:26px;display:none;align-items:center;
+    justify-content:center;z-index:5;touch-action:none;-webkit-tap-highlight-color:transparent}
+  body.playing .btn{display:flex}
+  .btn:active{background:rgba(255,255,255,.32)}
+  .btn small{position:absolute;bottom:-16px;font-size:10px;color:rgba(255,255,255,.75);letter-spacing:.5px}
+  #bAtk{right:18px;bottom:96px}
+  #bUse{right:96px;bottom:34px}
+  #bEat{right:18px;bottom:174px}
+  #bBld{right:96px;bottom:112px}
+  #msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);max-width:86vw;z-index:6;
+    color:#fff;text-shadow:0 1px 3px #000;font-size:15px;text-align:center;pointer-events:none;
+    opacity:0;transition:opacity .3s}
+  .overlay{position:fixed;inset:0;z-index:10;background:rgba(6,10,24,.92);color:#e8ecf6;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+  .overlay h1{margin:0 0 6px;font-size:clamp(26px,6vw,44px);letter-spacing:2px;
+    background:linear-gradient(90deg,#7be0a3,#6fc3ff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .overlay h2{margin:0 0 14px;font-weight:400;font-size:14px;color:#9fb0d0}
+  .overlay p{max-width:560px;line-height:1.55;font-size:14px;color:#c6d0e4;margin:6px 0}
+  .overlay .go{margin-top:18px;padding:12px 34px;font-size:17px;border-radius:999px;border:0;cursor:pointer;
+    background:linear-gradient(90deg,#39b06f,#2f8fd6);color:#fff;font-weight:600}
+  .overlay .alt{margin-top:10px;background:none;border:1px solid #55617e;color:#9fb0d0;padding:8px 22px;
+    border-radius:999px;font-size:13px;cursor:pointer}
+  #keysHint{font-size:12px;color:#8b98b8;margin-top:14px}
+</style>
+
+<canvas id="game"></canvas>
+<div id="msg"></div>
+<div class="btn" id="bAtk">⚔️<small>ATTACK</small></div>
+<div class="btn" id="bUse">✋<small>USE</small></div>
+<div class="btn" id="bEat">🍓<small>EAT</small></div>
+<div class="btn" id="bBld">🔥<small>CAMP</small></div>
+
+<div class="overlay" id="startOv">
+  <h1>PROJECT GENESIS</h1>
+  <h2>Pioneer 7 — Planet Aurelia — Genesis Initiative</h2>
+  <p>Your drop-pod has crashed on an alien world that should be dead — but is impossibly alive.
+     Repair the four ancient <b>atmosphere generators</b> to terraform Aurelia for the colony fleet.</p>
+  <p>Gather 🪵🪨💎✨, befriend creatures with berries 🍓 (walk up + USE), build campfires to hold back the
+     night, and face the <b>Guardian of Flames</b> for the final generator's core.</p>
+  <button class="go" id="btnStart">BEGIN MISSION</button>
+  <button class="alt" id="btnNew" style="display:none">start over (erase save)</button>
+  <div id="keysHint">Keyboard: WASD/arrows move · SPACE attack · E use · Q eat · B campfire<br>
+  Touch: left half = joystick · buttons on the right</div>
+</div>
+
+<div class="overlay" id="winOv" style="display:none">
+  <h1>AURELIA LIVES</h1>
+  <h2>Genesis Index 100%</h2>
+  <p>The last generator hums to life. The pale sky blooms blue, and tonight the moving stars overhead
+     are not stars — the colony fleet is coming home to a world you healed.</p>
+  <p><i>"You did not discover the garden. The garden was expecting someone."</i></p>
+  <button class="go" id="btnKeep">KEEP EXPLORING</button>
+</div>
+
+<script>
+'use strict';
+// ============================== utils ==============================
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash2(x,y){let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>>13))*1274126177;
+  return ((h^(h>>>16))>>>0)}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+// value noise
+const NG=64, rng=mulberry32(20260705), grid=new Float32Array(NG*NG);
+for(let i=0;i<NG*NG;i++)grid[i]=rng();
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  const sx=xf*xf*(3-2*xf),sy=yf*yf*(3-2*yf);
+  const g=(a,b)=>grid[((b%NG+NG)%NG)*NG+((a%NG+NG)%NG)];
+  return lerp(lerp(g(xi,yi),g(xi+1,yi),sx),lerp(g(xi,yi+1),g(xi+1,yi+1),sx),sy);}
+function fbm(x,y,f,oct){let v=0,amp=.5,tot=0;for(let o=0;o<oct;o++){v+=vn(x*f,y*f)*amp;tot+=amp;amp*=.5;f*=2;}return v/tot;}
+
+// ============================== world ==============================
+const W=160,H=160,TS=34;
+const BIOME={WATER:0,SAND:1,FOREST:2,SAVAN:3,SWAMP:4,TUNDRA:5,VOLC:6,CRYST:7};
+const BNAME=['Sea','Shore','Emerald Forest','Golden Savannah','Glowing Swamp','Frozen Tundra','Volcanic Wastes','Crystal Highlands'];
+const biomeMap=new Uint8Array(W*H);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const e=fbm(x,y,.022,4), t=fbm(x+777,y+101,.014,3), m=fbm(x+3333,y+909,.02,3);
+  let b;
+  if(e<.34)b=BIOME.WATER; else if(e<.375)b=BIOME.SAND;
+  else if(e>.72)b=BIOME.CRYST;
+  else if(t<.36)b=BIOME.TUNDRA;
+  else if(t>.64&&m<.52)b=BIOME.VOLC;
+  else if(m>.62)b=BIOME.SWAMP;
+  else if(t>.55)b=BIOME.SAVAN;
+  else b=BIOME.FOREST;
+  biomeMap[y*W+x]=b;
+}
+const bAt=(tx,ty)=>(tx<0||ty<0||tx>=W||ty>=H)?BIOME.WATER:biomeMap[ty*W+tx];
+const walkable=(tx,ty)=>bAt(tx,ty)!==BIOME.WATER;
+
+function findTile(biome,cx,cy){cx|=0;cy|=0;
+  for(let r=0;r<120;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+    const x=cx+dx,y=cy+dy;
+    if(x<2||y<2||x>=W-2||y>=H-2)continue;
+    if(bAt(x,y)===biome&&walkable(x,y))return{x:x+.5,y:y+.5};
+  }
+  for(let r=0;r<120;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    const x=cx+dx,y=cy+dy;if(x>1&&y>1&&x<W-2&&y<H-2&&walkable(x,y))return{x:x+.5,y:y+.5};}
+  return{x:W/2,y:H/2};
+}
+
+// palettes: [pale, vivid] per biome, recomputed as terraforming advances
+const PAL_DEF=[
+  [[109,143,156],[52,158,196]],  // water
+  [[205,193,155],[236,217,139]], // sand
+  [[136,158,107],[97,177,78]],   // forest
+  [[190,174,120],[219,184,74]],  // savannah
+  [[111,127,102],[76,148,110]],  // swamp
+  [[205,212,214],[229,242,247]], // tundra
+  [[102,89,84],[112,72,62]],     // volcanic
+  [[157,157,177],[182,163,224]], // crystal
+];
+let pal=[]; // pal[biome][shade] css strings
+function recomputePal(){const v=clamp(state.genesis/100,0,1);pal=PAL_DEF.map(p=>{
+  const c=[0,1,2].map(i=>lerp(p[0][i],p[1][i],v));
+  return [0.9,1,1.08].map(s=>`rgb(${c.map(ch=>clamp(Math.round(ch*s),0,255)).join(',')})`);});}
+
+// decorations
+const DEC={NONE:0,TREE:1,BERRY:2,ROCK:3,CRYSTAL:4,SHROOM:5};
+function decorAt(tx,ty){const b=bAt(tx,ty),h=hash2(tx,ty)%100;
+  switch(b){
+    case BIOME.FOREST: return h<9?DEC.TREE:h<15?DEC.BERRY:DEC.NONE;
+    case BIOME.SAVAN:  return h<4?DEC.TREE:h<9?DEC.BERRY:DEC.NONE;
+    case BIOME.SWAMP:  return h<9?DEC.SHROOM:h<12?DEC.BERRY:DEC.NONE;
+    case BIOME.TUNDRA: return h<6?DEC.ROCK:h<9?DEC.BERRY:DEC.NONE;
+    case BIOME.VOLC:   return h<12?DEC.ROCK:DEC.NONE;
+    case BIOME.CRYST:  return h<9?DEC.CRYSTAL:h<15?DEC.ROCK:DEC.NONE;
+  } return DEC.NONE;}
+const harvested=new Map(); // idx -> respawn time (state.time)
+const dIdx=(tx,ty)=>ty*W+tx;
+
+// ============================== game state ==============================
+const SAVE_KEY='project-genesis-proto-v1';
+const state={
+  time:0, clock:35,           // clock: 0..150 (0-100 day, 100-150 night)
+  genesis:0,
+  inv:{wood:0,stone:0,crystal:0,spore:0,berry:5,core:0},
+  guardianDead:false,
+};
+const DAY=150, NIGHT_START=100;
+const isNight=()=>state.clock>=NIGHT_START;
+
+const spawnP=findTile(BIOME.FOREST,W/2,H/2);
+const player={x:spawnP.x,y:spawnP.y,r:.38,hp:100,maxhp:100,hunger:100,fx:1,fy:0,
+  atkCd:0,swing:0,hurtCd:0,speed:4.3};
+let respawnPt={x:spawnP.x,y:spawnP.y};
+
+const GENS=[
+  {name:'Forest Generator',  biome:BIOME.FOREST, at:findTile(BIOME.FOREST,W*.30,H*.28),
+   cost:{wood:20,stone:10}, done:false},
+  {name:'Savannah Generator',biome:BIOME.SAVAN,  at:findTile(BIOME.SAVAN, W*.72,H*.30),
+   cost:{wood:20,stone:20,crystal:5}, done:false},
+  {name:'Highland Generator',biome:BIOME.CRYST,  at:findTile(BIOME.CRYST, W*.30,H*.72),
+   cost:{stone:30,crystal:15,spore:10}, done:false},
+  {name:'Caldera Generator', biome:BIOME.VOLC,   at:findTile(BIOME.VOLC,  W*.72,H*.72),
+   cost:{wood:25,stone:25,crystal:20,core:1}, done:false},
+];
+const guardianHome=findTile(BIOME.VOLC,GENS[3].at.x+8,GENS[3].at.y-8);
+const guardian={x:guardianHome.x,y:guardianHome.y,r:1.1,hp:600,maxhp:600,active:false,
+  atkT:0,hitT:0,alive:true};
+
+const SPECIES=[
+  {id:'leafling', name:'Leafling', el:'🌿', biome:BIOME.FOREST, col:'#6bbf59', ear:'leaf', feed:1, hostile:false},
+  {id:'sunlop',   name:'Sunlop',   el:'☀️', biome:BIOME.SAVAN,  col:'#f2d15c', ear:'long', feed:1, hostile:false},
+  {id:'glowpole', name:'Glowpole', el:'💧', biome:BIOME.SWAMP,  col:'#59c9c0', ear:'fin',  feed:2, hostile:false},
+  {id:'flurrite', name:'Flurrite', el:'❄️', biome:BIOME.TUNDRA, col:'#cfe9f4', ear:'round',feed:2, hostile:false},
+  {id:'shardling',name:'Shardling',el:'⛰️', biome:BIOME.CRYST,  col:'#a08fd8', ear:'spike',feed:2, hostile:false},
+  {id:'cindcub',  name:'Cindcub',  el:'🔥', biome:BIOME.VOLC,   col:'#e8823a', ear:'round',feed:2, hostile:false},
+  {id:'ashimp',   name:'Ash Imp',  el:'🔥', biome:BIOME.VOLC,   col:'#8a4a3a', ear:'spike',feed:0, hostile:true, hp:50, dmg:8},
+  {id:'nightwisp',name:'Night Wisp',el:'🌑',biome:-1,           col:'#4a4570', ear:'none', feed:0, hostile:true, hp:35, dmg:7, night:true},
+];
+const speciesById=id=>SPECIES.find(s=>s.id===id);
+
+let creatures=[]; // {sp, x,y, hp, vx,vy, wanderT, fed, party(bool), slot, atkT, hitT}
+const party=()=>creatures.filter(c=>c.party);
+function spawnCreature(sp,x,y,inParty){const c={sp,x,y,hp:sp.hp||60,vx:0,vy:0,wanderT:0,fed:0,
+  party:!!inParty,slot:0,atkT:0,hitT:0};creatures.push(c);return c;}
+
+let campfires=[]; // {x,y}
+let projectiles=[]; // {x,y,vx,vy,life}
+
+// ============================== save / load ==============================
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({
+  clock:state.clock,genesis:state.genesis,inv:state.inv,guardianDead:state.guardianDead,
+  px:player.x,py:player.y,hp:player.hp,hunger:player.hunger,
+  gens:GENS.map(g=>g.done),camps:campfires,party:party().map(c=>c.sp.id),
+  respawn:respawnPt}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(!d)return false;
+  state.clock=d.clock;state.genesis=d.genesis;Object.assign(state.inv,d.inv);
+  state.guardianDead=d.guardianDead;
+  player.x=d.px;player.y=d.py;player.hp=d.hp;player.hunger=d.hunger;
+  GENS.forEach((g,i)=>g.done=!!d.gens[i]);campfires=d.camps||[];respawnPt=d.respawn||respawnPt;
+  if(state.guardianDead){guardian.alive=false;guardian.hp=0;}
+  (d.party||[]).forEach((id,i)=>{const sp=speciesById(id);if(sp){const c=spawnCreature(sp,player.x+1+i*.5,player.y+1,true);c.slot=i;}});
+  return true;}catch(e){return false;}}
+const hasSave=()=>{try{return !!localStorage.getItem(SAVE_KEY)}catch(e){return false}};
+
+// ============================== messages ==============================
+const msgEl=document.getElementById('msg');let msgT=null;
+function msg(t,ms){msgEl.textContent=t;msgEl.style.opacity=1;clearTimeout(msgT);
+  msgT=setTimeout(()=>msgEl.style.opacity=0,ms||2600);}
+
+// ============================== input ==============================
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true;
+  if(running){if(e.code==='Space')doAttack();if(e.code==='KeyE')doUse();
+    if(e.code==='KeyQ')doEat();if(e.code==='KeyB')doBuild();}
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('contextmenu',e=>e.preventDefault());
+
+const joy={id:null,ox:0,oy:0,dx:0,dy:0};
+const cv=document.getElementById('game');
+cv.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.55&&joy.id===null){
+  joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=0;joy.dy=0;cv.setPointerCapture(e.pointerId);}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){
+  let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const m=Math.hypot(dx,dy);
+  if(m>52){dx*=52/m;dy*=52/m;}joy.dx=dx/52;joy.dy=dy/52;}});
+function joyEnd(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=0;joy.dy=0;}}
+cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);
+
+function bindBtn(id,fn){const el=document.getElementById(id);
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)fn();});}
+bindBtn('bAtk',()=>doAttack());bindBtn('bUse',()=>doUse());
+bindBtn('bEat',()=>doEat());bindBtn('bBld',()=>doBuild());
+
+// ============================== actions ==============================
+function doAttack(){if(player.atkCd>0)return;player.atkCd=.45;player.swing=.18;
+  const targets=creatures.filter(c=>c.sp.hostile&&!c.party);
+  if(guardian.alive)targets.push(guardian);
+  for(const t of targets){
+    const dx=t.x-player.x,dy=t.y-player.y,d=Math.hypot(dx,dy);
+    if(d<1.9+(t.r||.4)){const dot=(dx*player.fx+dy*player.fy)/(d||1);
+      if(dot>-.2){t.hp-=25;t.hitT=.15;
+        if(t===guardian){if(!guardian.active){guardian.active=true;msg('⚠️ PYRAXIS, GUARDIAN OF FLAMES, AWAKENS');}
+          if(t.hp<=0)killGuardian();}
+        else if(t.hp<=0){creatures.splice(creatures.indexOf(t),1);
+          if(Math.random()<.4){state.inv.berry+=1;msg('It dropped a berry 🍓');}}}}}}
+function killGuardian(){guardian.alive=false;state.guardianDead=true;state.inv.core=1;
+  msg('🔮 Guardian defeated! You claim the GUARDIAN CORE — the Caldera Generator awaits.',5000);save();}
+
+function doUse(){
+  // 1) generator
+  for(const g of GENS){if(!g.done&&dist(player,g.at)<2.4){tryRepair(g);return;}}
+  // 2) feed nearby friendly wild creature
+  let best=null,bd=1.9;
+  for(const c of creatures){if(!c.sp.hostile&&!c.party){const d=dist(player,c);if(d<bd){bd=d;best=c;}}}
+  if(best){
+    if(party().length>=3){msg('Your party is full (3 creatures).');return;}
+    if(state.inv.berry<2){msg('You need 2 berries 🍓 to feed '+best.sp.name+'.');return;}
+    state.inv.berry-=2;best.fed++;
+    if(best.fed>=best.sp.feed){best.party=true;best.slot=party().length-1;best.hp=80;
+      msg('💚 '+best.sp.name+' ('+best.sp.el+') trusts you and joins your party!');save();}
+    else msg(best.sp.name+' eats happily… it’s starting to trust you.');
+    return;}
+  // 3) gather
+  const tx=Math.round(player.x+player.fx*.9-.5),ty=Math.round(player.y+player.fy*.9-.5);
+  const spots=[[tx,ty],[Math.floor(player.x),Math.floor(player.y)],
+    [Math.floor(player.x)-1,Math.floor(player.y)],[Math.floor(player.x)+1,Math.floor(player.y)],
+    [Math.floor(player.x),Math.floor(player.y)-1],[Math.floor(player.x),Math.floor(player.y)+1]];
+  for(const[sx,sy]of spots){const d=decorAt(sx,sy);
+    if(d!==DEC.NONE&&!harvested.has(dIdx(sx,sy))){
+      harvested.set(dIdx(sx,sy),state.time+75);
+      if(d===DEC.TREE){state.inv.wood+=3;msg('+3 🪵 wood');}
+      else if(d===DEC.BERRY){state.inv.berry+=3;msg('+3 🍓 berries');}
+      else if(d===DEC.ROCK){state.inv.stone+=3;msg('+3 🪨 stone');}
+      else if(d===DEC.CRYSTAL){state.inv.crystal+=2;msg('+2 💎 crystal');}
+      else if(d===DEC.SHROOM){state.inv.spore+=2;msg('+2 ✨ glowspore');}
+      return;}}
+  msg('Nothing to use here. Find trees, rocks, crystals, creatures or generators.');
+}
+function costStr(c){const ic={wood:'🪵',stone:'🪨',crystal:'💎',spore:'✨',core:'🔮'};
+  return Object.entries(c).map(([k,v])=>v+ic[k]).join(' ');}
+function tryRepair(g){
+  for(const[k,v]of Object.entries(g.cost))if((state.inv[k]||0)<v){
+    msg(g.name+' needs '+costStr(g.cost)+(g.cost.core?' — the core is held by the Guardian of Flames!':''),3800);return;}
+  for(const[k,v]of Object.entries(g.cost))state.inv[k]-=v;
+  g.done=true;state.genesis+=25;recomputePal();save();
+  msg('⚡ '+g.name+' RESTORED — Genesis Index '+state.genesis+'%! The world grows brighter…',4200);
+  if(state.genesis>=100){setTimeout(()=>{document.getElementById('winOv').style.display='flex';},1200);}
+}
+function doEat(){if(state.inv.berry<1){msg('No berries. Gather from red-dotted bushes.');return;}
+  if(player.hunger>=99&&player.hp>=player.maxhp){msg('You’re full and healthy.');return;}
+  state.inv.berry--;player.hunger=Math.min(100,player.hunger+22);player.hp=Math.min(player.maxhp,player.hp+8);
+  msg('🍓 Tasty. Hunger restored.');}
+function doBuild(){if(state.inv.wood<5||state.inv.stone<3){msg('Campfire needs 5🪵 + 3🪨.');return;}
+  state.inv.wood-=5;state.inv.stone-=3;campfires.push({x:player.x,y:player.y});
+  respawnPt={x:player.x,y:player.y};save();
+  msg('🔥 Campfire built. Night wisps keep away, and you’ll wake here if you fall.');}
+
+// ============================== update ==============================
+function moveEntity(e,vx,vy,dt){
+  const nx=e.x+vx*dt, ny=e.y+vy*dt, r=e.r||.35;
+  if(walkable(Math.floor(nx-r),Math.floor(e.y))&&walkable(Math.floor(nx+r),Math.floor(e.y)))e.x=clamp(nx,1,W-1);
+  if(walkable(Math.floor(e.x),Math.floor(ny-r))&&walkable(Math.floor(e.x),Math.floor(ny+r)))e.y=clamp(ny,1,H-1);
+}
+function nearCampfire(p,rad){return campfires.some(f=>dist(p,f)<rad);}
+
+let spawnT=0,saveT=0;
+function update(dt){
+  state.time+=dt;state.clock=(state.clock+dt)%DAY;
+  // --- player movement
+  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.dx;
+  let my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.dy;
+  const mm=Math.hypot(mx,my);if(mm>1){mx/=mm;my/=mm;}
+  if(mm>.1){player.fx=mx/(mm||1);player.fy=my/(mm||1);}
+  moveEntity(player,mx*player.speed,my*player.speed,dt);
+  player.atkCd=Math.max(0,player.atkCd-dt);player.swing=Math.max(0,player.swing-dt);
+  player.hurtCd=Math.max(0,player.hurtCd-dt);
+  // --- survival
+  player.hunger=Math.max(0,player.hunger-dt*(mm>.1?.5:.28));
+  if(player.hunger<=0)player.hp-=dt*2.5;
+  else if(player.hunger>60)player.hp=Math.min(player.maxhp,player.hp+dt*1.2);
+  if(nearCampfire(player,3))player.hp=Math.min(player.maxhp,player.hp+dt*3);
+  if(player.hp<=0){player.hp=60;player.hunger=50;player.x=respawnPt.x;player.y=respawnPt.y;
+    msg('💫 You black out… your creatures drag you back to safety.',3500);}
+  // --- creatures
+  const pt=party();
+  for(let i=creatures.length-1;i>=0;i--){const c=creatures[i];
+    c.atkT=Math.max(0,c.atkT-dt);c.hitT=Math.max(0,(c.hitT||0)-dt);
+    if(c.party){ // follow + fight
+      const slotA=Math.PI*.75+ (pt.indexOf(c))*.7;
+      const tgt={x:player.x+Math.cos(slotA)*1.3,y:player.y+Math.sin(slotA)*1.3};
+      let foe=null,fd=6;
+      for(const o of creatures)if(o.sp.hostile){const d=dist(c,o);if(d<fd){fd=d;foe=o;}}
+      if(guardian.alive&&guardian.active&&dist(c,guardian)<7&&(!foe||dist(c,guardian)<fd))foe=guardian;
+      const go=foe||tgt, d=dist(c,go);
+      if(d>(foe?((foe.r||.35)+.5):.4)){const s=foe?3.8:Math.min(5.5,d*2.2);
+        moveEntity(c,(go.x-c.x)/d*s,(go.y-c.y)/d*s,dt);}
+      else if(foe&&c.atkT<=0){c.atkT=.8;foe.hp-=12;foe.hitT=.15;
+        if(foe===guardian){if(foe.hp<=0)killGuardian();}
+        else if(foe.hp<=0){const ix=creatures.indexOf(foe);if(ix>=0)creatures.splice(ix,1);}}
+      continue;}
+    // wild
+    if(c.sp.hostile){
+      const d=dist(c,player);
+      if(c.sp.night&&!isNight()){creatures.splice(i,1);continue;}
+      if(d<9&&!(c.sp.night&&nearCampfire(player,5))){
+        if(d>.75)moveEntity(c,(player.x-c.x)/d*2.9,(player.y-c.y)/d*2.9,dt);
+        else if(c.atkT<=0&&player.hurtCd<=0){c.atkT=.9;player.hurtCd=.35;player.hp-=c.sp.dmg;}
+        continue;}}
+    // wander
+    c.wanderT-=dt;
+    if(c.wanderT<=0){c.wanderT=1.5+Math.random()*2.5;const a=Math.random()*Math.PI*2;
+      c.vx=Math.cos(a)*1.1;c.vy=Math.sin(a)*1.1;if(Math.random()<.35){c.vx=0;c.vy=0;}}
+    moveEntity(c,c.vx,c.vy,dt);
+    if(dist(c,player)>48)creatures.splice(i,1);
+  }
+  // --- guardian
+  if(guardian.alive){guardian.hitT=Math.max(0,(guardian.hitT||0)-dt);
+    const d=dist(guardian,player);
+    if(!guardian.active&&d<9){guardian.active=true;msg('⚠️ PYRAXIS, GUARDIAN OF FLAMES, AWAKENS',3500);}
+    if(guardian.active){
+      if(d>14){guardian.active=false;guardian.hp=Math.min(guardian.maxhp,guardian.hp+60);}
+      else{
+        if(d>2)moveEntity(guardian,(player.x-guardian.x)/d*1.6,(player.y-guardian.y)/d*1.6,dt);
+        else if(player.hurtCd<=0){player.hurtCd=.6;player.hp-=16;}
+        guardian.atkT-=dt;
+        if(guardian.atkT<=0){guardian.atkT=2.1;
+          projectiles.push({x:guardian.x,y:guardian.y,vx:(player.x-guardian.x)/d*6.5,
+            vy:(player.y-guardian.y)/d*6.5,life:2.6});}}}}
+  // --- projectiles
+  for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
+    if(dist(p,player)<.55&&player.hurtCd<=0){player.hurtCd=.4;player.hp-=12;p.life=0;}
+    if(p.life<=0)projectiles.splice(i,1);}
+  // --- spawns
+  spawnT-=dt;
+  if(spawnT<=0){spawnT=2.2;
+    const wild=creatures.filter(c=>!c.party).length;
+    if(wild<12){
+      const a=Math.random()*Math.PI*2,r2=11+Math.random()*9;
+      const x=clamp(player.x+Math.cos(a)*r2,2,W-2),y=clamp(player.y+Math.sin(a)*r2,2,H-2);
+      const b=bAt(Math.floor(x),Math.floor(y));
+      if(walkable(Math.floor(x),Math.floor(y))){
+        let pool=SPECIES.filter(s=>s.biome===b&&!s.night);
+        if(isNight()&&Math.random()<.45)pool=[speciesById('nightwisp')];
+        if(pool.length)spawnCreature(pool[Math.floor(Math.random()*pool.length)],x,y,false);}}}
+  // decor respawn cleanup
+  if((state.time|0)%5===0)for(const[k,t]of harvested)if(t<state.time)harvested.delete(k);
+  // autosave
+  saveT-=dt;if(saveT<=0){saveT=8;save();}
+}
+
+// ============================== render ==============================
+const ctx=cv.getContext('2d');
+let vw=0,vh=0,dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;
+  cv.width=vw*dpr;cv.height=vh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+addEventListener('resize',resize);resize();
+
+// minimap prerender
+const mini=document.createElement('canvas');mini.width=W;mini.height=H;
+{const mc=mini.getContext('2d'),MP=['#3a6c80','#cfc39b','#4d7c3f','#c8a94e','#4e7a60','#dfe8ec','#5c4a44','#9a86c8'];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){mc.fillStyle=MP[biomeMap[y*W+x]];mc.fillRect(x,y,1,1);}}
+
+function drawCreatureBody(sx,sy,rad,sp,hitT){
+  ctx.fillStyle=hitT>0?'#fff':sp.col;
+  ctx.beginPath();ctx.arc(sx,sy,rad,0,7);ctx.fill();
+  if(sp.ear==='leaf'){ctx.fillStyle='#4e9440';ctx.beginPath();
+    ctx.moveTo(sx,sy-rad);ctx.quadraticCurveTo(sx+rad*.9,sy-rad*1.9,sx,sy-rad*2.1);
+    ctx.quadraticCurveTo(sx-rad*.4,sy-rad*1.5,sx,sy-rad);ctx.fill();}
+  else if(sp.ear==='long'){ctx.fillStyle=sp.col;
+    ctx.fillRect(sx-rad*.6,sy-rad*2.1,rad*.4,rad*1.3);ctx.fillRect(sx+rad*.2,sy-rad*2.1,rad*.4,rad*1.3);}
+  else if(sp.ear==='spike'){ctx.fillStyle=sp.col;ctx.beginPath();
+    ctx.moveTo(sx-rad*.7,sy-rad*.6);ctx.lineTo(sx-rad*.4,sy-rad*1.6);ctx.lineTo(sx-rad*.05,sy-rad*.8);
+    ctx.moveTo(sx+rad*.7,sy-rad*.6);ctx.lineTo(sx+rad*.4,sy-rad*1.6);ctx.lineTo(sx+rad*.05,sy-rad*.8);
+    ctx.fill();}
+  else if(sp.ear==='fin'){ctx.fillStyle=sp.col;ctx.beginPath();
+    ctx.moveTo(sx,sy-rad*.9);ctx.lineTo(sx+rad*.5,sy-rad*1.7);ctx.lineTo(sx-rad*.5,sy-rad*1.7);ctx.closePath();ctx.fill();}
+  else if(sp.ear==='round'){ctx.beginPath();ctx.arc(sx-rad*.55,sy-rad*.9,rad*.4,0,7);
+    ctx.arc(sx+rad*.55,sy-rad*.9,rad*.4,0,7);ctx.fill();}
+  // eyes
+  ctx.fillStyle='#1c1c28';
+  ctx.beginPath();ctx.arc(sx-rad*.3,sy-rad*.12,rad*.13,0,7);ctx.arc(sx+rad*.3,sy-rad*.12,rad*.13,0,7);ctx.fill();
+  if(sp.hostile){ctx.strokeStyle='#1c1c28';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(sx-rad*.5,sy-rad*.42);ctx.lineTo(sx-rad*.12,sy-rad*.25);
+    ctx.moveTo(sx+rad*.5,sy-rad*.42);ctx.lineTo(sx+rad*.12,sy-rad*.25);ctx.stroke();}}
+
+function render(){
+  const camX=player.x*TS-vw/2, camY=player.y*TS-vh/2;
+  const cx=clamp(camX,0,W*TS-vw), cy=clamp(camY,0,H*TS-vh);
+  // tiles
+  const x0=Math.floor(cx/TS),y0=Math.floor(cy/TS),x1=Math.ceil((cx+vw)/TS),y1=Math.ceil((cy+vh)/TS);
+  for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++){
+    const b=bAt(tx,ty);ctx.fillStyle=pal[b][hash2(tx,ty)%3];
+    ctx.fillRect(tx*TS-cx,ty*TS-cy,TS+1,TS+1);}
+  // decor
+  for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++){
+    const d=decorAt(tx,ty);if(d===DEC.NONE||harvested.has(dIdx(tx,ty)))continue;
+    const sx=tx*TS-cx+TS/2, sy=ty*TS-cy+TS/2;
+    if(d===DEC.TREE){ctx.fillStyle='#5b4632';ctx.fillRect(sx-2,sy,4,10);
+      ctx.fillStyle=bAt(tx,ty)===BIOME.SAVAN?'#7d8f3e':'#3e7d3a';
+      ctx.beginPath();ctx.moveTo(sx,sy-22);ctx.lineTo(sx+12,sy+2);ctx.lineTo(sx-12,sy+2);ctx.closePath();ctx.fill();}
+    else if(d===DEC.BERRY){ctx.fillStyle='#4e7d42';ctx.beginPath();ctx.arc(sx,sy+3,8,0,7);ctx.fill();
+      ctx.fillStyle='#e04a5a';ctx.beginPath();ctx.arc(sx-3,sy,2,0,7);ctx.arc(sx+4,sy+3,2,0,7);ctx.arc(sx,sy+6,2,0,7);ctx.fill();}
+    else if(d===DEC.ROCK){ctx.fillStyle='#8d8d95';ctx.beginPath();
+      ctx.moveTo(sx-9,sy+6);ctx.lineTo(sx-4,sy-6);ctx.lineTo(sx+6,sy-4);ctx.lineTo(sx+9,sy+6);ctx.closePath();ctx.fill();}
+    else if(d===DEC.CRYSTAL){ctx.fillStyle='#c9a6ff';ctx.beginPath();
+      ctx.moveTo(sx,sy-12);ctx.lineTo(sx+6,sy+4);ctx.lineTo(sx-6,sy+4);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#9d6ee8';ctx.beginPath();ctx.moveTo(sx+7,sy-6);ctx.lineTo(sx+11,sy+5);ctx.lineTo(sx+3,sy+5);ctx.closePath();ctx.fill();}
+    else if(d===DEC.SHROOM){ctx.fillStyle='#d8f7f2';ctx.fillRect(sx-2,sy-2,4,8);
+      ctx.fillStyle='#49e0c8';ctx.beginPath();ctx.arc(sx,sy-4,7,Math.PI,0);ctx.fill();}}
+  // campfires
+  for(const f of campfires){const sx=f.x*TS-cx,sy=f.y*TS-cy;
+    ctx.fillStyle='#6b5138';ctx.fillRect(sx-8,sy+2,16,4);
+    const fl=4+Math.sin(state.time*9+f.x)*2;
+    ctx.fillStyle='#ff9c3a';ctx.beginPath();ctx.moveTo(sx,sy-10-fl);ctx.lineTo(sx+6,sy+2);ctx.lineTo(sx-6,sy+2);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.moveTo(sx,sy-4-fl*.5);ctx.lineTo(sx+3,sy+2);ctx.lineTo(sx-3,sy+2);ctx.closePath();ctx.fill();}
+  // generators
+  for(const g of GENS){const sx=g.at.x*TS-cx,sy=g.at.y*TS-cy;
+    if(sx<-80||sy<-100||sx>vw+80||sy>vh+100)continue;
+    ctx.fillStyle=g.done?'#e8f4ff':'#7c8494';
+    ctx.fillRect(sx-10,sy-46,20,52);
+    ctx.fillStyle=g.done?'#3ddc84':'#454b57';
+    ctx.beginPath();ctx.arc(sx,sy-52,9,0,7);ctx.fill();
+    if(g.done){ctx.strokeStyle='rgba(61,220,132,.5)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(sx,sy-52,13+Math.sin(state.time*3)*2,0,7);ctx.stroke();}
+    ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.textAlign='center';
+    ctx.fillText(g.done?g.name+' ✓':g.name,sx,sy+18);
+    if(!g.done)ctx.fillText(costStr(g.cost),sx,sy+31);}
+  // creatures
+  for(const c of creatures){const sx=c.x*TS-cx,sy=c.y*TS-cy;
+    if(sx<-40||sy<-40||sx>vw+40||sy>vh+40)continue;
+    drawCreatureBody(sx,sy,11,c.sp,c.hitT||0);
+    if(c.party){ctx.fillStyle='#7be0a3';ctx.font='10px sans-serif';ctx.textAlign='center';
+      ctx.fillText('♥',sx,sy-18);}
+    else if(!c.sp.hostile&&dist(c,player)<3){ctx.fillStyle='#fff';ctx.font='10px sans-serif';
+      ctx.textAlign='center';ctx.fillText(c.sp.name+' — USE to feed 🍓',sx,sy-20);}}
+  // guardian
+  if(guardian.alive){const sx=guardian.x*TS-cx,sy=guardian.y*TS-cy;
+    if(sx>-120&&sy>-120&&sx<vw+120&&sy<vh+120){
+      ctx.fillStyle=guardian.hitT>0?'#fff':'#d84c2a';
+      ctx.beginPath();ctx.arc(sx,sy,34,0,7);ctx.fill();
+      ctx.fillStyle='#ffb14d';
+      ctx.beginPath();ctx.moveTo(sx-26,sy-20);ctx.lineTo(sx-14,sy-46);ctx.lineTo(sx-6,sy-24);
+        ctx.lineTo(sx,sy-50);ctx.lineTo(sx+6,sy-24);ctx.lineTo(sx+14,sy-46);ctx.lineTo(sx+26,sy-20);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#2b1008';ctx.beginPath();ctx.arc(sx-11,sy-4,4.5,0,7);ctx.arc(sx+11,sy-4,4.5,0,7);ctx.fill();
+      // hp bar
+      if(guardian.active){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(sx-40,sy-64,80,8);
+        ctx.fillStyle='#ff5f45';ctx.fillRect(sx-40,sy-64,80*guardian.hp/guardian.maxhp,8);
+        ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.textAlign='center';
+        ctx.fillText('PYRAXIS · Guardian of Flames',sx,sy-70);}}}
+  // projectiles
+  for(const p of projectiles){const sx=p.x*TS-cx,sy=p.y*TS-cy;
+    ctx.fillStyle='#ff7b2d';ctx.beginPath();ctx.arc(sx,sy,6,0,7);ctx.fill();
+    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(sx,sy,3,0,7);ctx.fill();}
+  // player (little astronaut-pioneer)
+  {const sx=player.x*TS-cx,sy=player.y*TS-cy;
+   if(player.swing>0){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;
+     const a=Math.atan2(player.fy,player.fx);
+     ctx.beginPath();ctx.arc(sx,sy,24,a-.8,a+.8);ctx.stroke();}
+   ctx.fillStyle=player.hurtCd>.2?'#ff8f8f':'#f3f5f9';
+   ctx.beginPath();ctx.arc(sx,sy,12,0,7);ctx.fill();
+   ctx.fillStyle='#2fa3e8';ctx.beginPath();ctx.arc(sx+player.fx*3,sy-3+player.fy*3,6.5,0,7);ctx.fill();
+   ctx.fillStyle='#8fd8ff';ctx.beginPath();ctx.arc(sx+player.fx*3-1.5,sy-4.5+player.fy*3,2,0,7);ctx.fill();
+   ctx.fillStyle='#e46a2e';ctx.fillRect(sx-8,sy+8,16,4);}
+  // compass arrow to next objective
+  {let tgt=null;
+   const undone=GENS.filter(g=>!g.done);
+   if(undone.length===1&&undone[0].cost.core&&!state.inv.core&&guardian.alive)tgt=guardian;
+   else if(undone.length){tgt=undone.reduce((a,g)=>dist(player,g.at)<dist(player,a.at)?g:a,undone[0]).at;}
+   if(tgt&&dist(player,tgt)>6){
+     const a=Math.atan2(tgt.y-player.y,tgt.x-player.x);
+     const sx=player.x*TS-cx+Math.cos(a)*46,sy=player.y*TS-cy+Math.sin(a)*46;
+     ctx.save();ctx.translate(sx,sy);ctx.rotate(a);
+     ctx.fillStyle='rgba(255,255,255,.85)';
+     ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();
+     ctx.restore();}}
+  // night darkness with light holes
+  const nightAmt=isNight()?Math.min(1,(state.clock-NIGHT_START)/8,Math.max(0,(DAY-state.clock)/8)):0;
+  if(nightAmt>0){
+    ctx.save();
+    ctx.fillStyle=`rgba(8,10,34,${.62*nightAmt})`;
+    ctx.fillRect(0,0,vw,vh);
+    ctx.globalCompositeOperation='destination-out';
+    const hole=(hx,hy,r)=>{const g=ctx.createRadialGradient(hx,hy,r*.25,hx,hy,r);
+      g.addColorStop(0,`rgba(0,0,0,${.85*nightAmt})`);g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fill();};
+    hole(player.x*TS-cx,player.y*TS-cy,150);
+    for(const f of campfires)hole(f.x*TS-cx,f.y*TS-cy,180);
+    for(const g of GENS)if(g.done)hole(g.at.x*TS-cx,g.at.y*TS-cy-52,120);
+    ctx.restore();}
+  // ---------------- HUD ----------------
+  ctx.textAlign='left';
+  // bars
+  const bar=(x,y,w,v,max,col,label)=>{ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y,w,13);
+    ctx.fillStyle=col;ctx.fillRect(x+1,y+1,(w-2)*clamp(v/max,0,1),11);
+    ctx.fillStyle='#fff';ctx.font='10px sans-serif';ctx.fillText(label,x+4,y+10);};
+  bar(12,12,150,player.hp,player.maxhp,'#e0554d','HP '+Math.ceil(player.hp));
+  bar(12,29,150,player.hunger,100,'#e8a13a','FOOD '+Math.ceil(player.hunger));
+  bar(12,46,150,state.genesis,100,'#3ddc84','GENESIS INDEX '+state.genesis+'%');
+  // inventory
+  ctx.font='13px sans-serif';ctx.fillStyle='#fff';
+  ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=3;
+  const inv=state.inv;
+  ctx.fillText(`🪵${inv.wood}  🪨${inv.stone}  💎${inv.crystal}  ✨${inv.spore}  🍓${inv.berry}`+(inv.core?'  🔮1':''),12,76);
+  // party
+  const pt=party();
+  ctx.fillText('Party: '+(pt.length?pt.map(c=>c.sp.el+c.sp.name).join('  '):'— befriend creatures with 🍓'),12,96);
+  // clock
+  ctx.textAlign='right';
+  ctx.fillText(isNight()?'🌙 Night':'☀️ Day',vw-14,vh-14);
+  ctx.shadowBlur=0;
+  // minimap
+  const MS=104,mx=vw-MS-12,my=12;
+  ctx.globalAlpha=.9;ctx.drawImage(mini,mx,my,MS,MS);ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(255,255,255,.6)';ctx.strokeRect(mx-.5,my-.5,MS+1,MS+1);
+  for(const g of GENS){ctx.fillStyle=g.done?'#3ddc84':'#ff5f45';
+    ctx.fillRect(mx+g.at.x/W*MS-2,my+g.at.y/H*MS-2,4,4);}
+  if(guardian.alive){ctx.fillStyle='#ffb14d';
+    ctx.fillRect(mx+guardian.x/W*MS-2,my+guardian.y/H*MS-2,4,4);}
+  ctx.fillStyle='#fff';ctx.fillRect(mx+player.x/W*MS-1.5,my+player.y/H*MS-1.5,3,3);
+  // biome label
+  ctx.font='11px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.fillText(BNAME[bAt(Math.floor(player.x),Math.floor(player.y))],mx+MS,my+MS+14);
+  ctx.textAlign='left';
+}
+
+// ============================== main loop ==============================
+let running=false,last=0;
+function loop(ts){requestAnimationFrame(loop);
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(!running)return;
+  update(dt);
+  render();}
+requestAnimationFrame(loop);
+
+// ============================== boot ==============================
+recomputePal();
+const startOv=document.getElementById('startOv');
+const btnNew=document.getElementById('btnNew');
+if(hasSave()){btnNew.style.display='inline-block';
+  document.getElementById('btnStart').textContent='CONTINUE MISSION';}
+document.getElementById('btnStart').addEventListener('click',()=>{
+  if(hasSave())load();
+  startOv.style.display='none';running=true;document.body.classList.add('playing');
+  msg('Follow the white arrow to the first atmosphere generator. Gather 🪵 and 🪨 on the way!',5000);});
+btnNew.addEventListener('click',()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  location.reload();});
+document.getElementById('btnKeep').addEventListener('click',()=>{
+  document.getElementById('winOv').style.display='none';});
+addEventListener('visibilitychange',()=>{if(document.hidden&&running)save();});
+// debug/test hook (harmless in production)
+window.__pg={player,state,GENS,guardian,creatures,campfires,speciesById,spawnCreature,doUse,doAttack};
+</script>
+</html>

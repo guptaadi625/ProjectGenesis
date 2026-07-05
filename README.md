@@ -6,6 +6,12 @@
 
 You are a pioneer of the Genesis Initiative — humanity's mission to terraform distant worlds. Alone on a vibrant alien planet, you will explore ten wild biomes, befriend over 130 bio-engineered creatures, build automated settlements, defeat six ancient tower guardians, and terraform the planet for the colony ships that follow.
 
+## Playable Prototype
+
+[`prototype/index.html`](prototype/index.html) is a self-contained, zero-dependency HTML5 prototype of the core loops — open it in any browser (works great on an Android phone; add to home screen for fullscreen play).
+
+It implements: a procedurally generated world with 8 biomes, touch joystick + buttons (and keyboard), resource gathering, hunger/HP survival, creature befriending with a 3-slot party that fights beside you, hostile creatures and night wisps, campfire building, a day/night cycle, the Pyraxis guardian boss, the four atmosphere generators, a Genesis Index that visibly re-saturates the world as it climbs, autosave (localStorage), and the colony-fleet ending.
+
 ## Design Documentation
 
 | # | Document | Contents |

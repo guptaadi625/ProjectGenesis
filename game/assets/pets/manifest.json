@@ -1,1 +1,3 @@
-{}
+{
+  "cindcub": { "px": 46, "fps": 8, "actions": { "idle": 2, "walk": 4 } }
+}

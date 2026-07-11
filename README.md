@@ -38,6 +38,7 @@ You are a pioneer of the Genesis Initiative — humanity's mission to terraform 
 | 13 | [Visual Style & Audio](docs/13-visual-style-and-audio.md) | Art direction, weather, skies, music, sound design |
 | 14 | [Progression & Economy](docs/14-progression-and-economy.md) | Player levels, tech tree, currencies, difficulty curve |
 | 15 | [Publishing Guide](docs/15-publishing-guide.md) | PWA, Google Play (Capacitor/TWA), and desktop (Electron) shipping routes |
+| 16 | [Pet Art Prompts](docs/16-pet-art-prompts.md) | Image-generation prompt for each of the 108 pets + frame workflow |
 
 ## The Elevator Pitch
 

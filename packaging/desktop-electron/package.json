@@ -1,0 +1,29 @@
+{
+  "name": "project-genesis-desktop",
+  "version": "0.1.0",
+  "description": "Project Genesis — desktop build (Windows/macOS/Linux)",
+  "main": "main.js",
+  "author": "Project Genesis",
+  "license": "MIT",
+  "scripts": {
+    "sync": "node sync.js",
+    "start": "npm run sync && electron .",
+    "dist": "npm run sync && electron-builder",
+    "dist:win": "npm run sync && electron-builder --win",
+    "dist:mac": "npm run sync && electron-builder --mac",
+    "dist:linux": "npm run sync && electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.genesisinitiative.projectgenesis",
+    "productName": "Project Genesis",
+    "files": ["main.js", "www/**/*"],
+    "directories": { "output": "dist" },
+    "win": { "target": "nsis", "icon": "www/icon-512.png" },
+    "mac": { "target": "dmg", "category": "public.app-category.games", "icon": "www/icon-512.png" },
+    "linux": { "target": "AppImage", "category": "Game", "icon": "www/icon-512.png" }
+  }
+}

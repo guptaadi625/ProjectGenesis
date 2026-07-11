@@ -3,6 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Project Genesis — Prototype</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <style>
   html,body{margin:0;padding:0;overflow:hidden;background:#0b1020;touch-action:none;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
@@ -208,6 +211,19 @@ function spawnCreature(sp,x,y,inParty){const c={sp,x,y,hp:sp.hp||60,vx:0,vy:0,wa
 let campfires=[]; // {x,y}
 let projectiles=[]; // {x,y,vx,vy,life}
 
+// ---- juice: particles, floating text, gather-in-progress, decor shake ----
+let particles=[]; // {x,y(tiles), z(px), vx,vy(tiles/s), vz(px/s), g, life,max, col, r}
+let floats=[];    // {x,y,z,txt,col,life}
+let pendingGather=null; // {tx,ty,d,timer}
+const shakes=new Map(); // decor idx -> shake until (state.time)
+let gDt=.016;
+function burst(wx,wy,z,cols,n,spread){spread=spread||1;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s2=(.25+Math.random()*.4)*spread;
+    particles.push({x:wx,y:wy,z:z+Math.random()*8,vx:Math.cos(a)*s2,vy:Math.sin(a)*s2,
+      vz:40+Math.random()*50,g:180,life:.55+Math.random()*.3,max:.85,
+      col:cols[(Math.random()*cols.length)|0],r:1.6+Math.random()*1.6});}}
+function addFloat(wx,wy,z,txt,col){floats.push({x:wx,y:wy,z,txt,col:col||'#fff',life:1.2});}
+
 // ============================== save / load ==============================
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({
   clock:state.clock,genesis:state.genesis,inv:state.inv,guardianDead:state.guardianDead,
@@ -261,6 +277,7 @@ function doAttack(){if(player.atkCd>0)return;player.atkCd=.45;player.swing=.18;
     const dx=t.x-player.x,dy=t.y-player.y,d=Math.hypot(dx,dy);
     if(d<1.9+(t.r||.4)){const dot=(dx*player.fx+dy*player.fy)/(d||1);
       if(dot>-.2){t.hp-=25;t.hitT=.15;
+        burst(t.x,t.y,16,['#ffffff','#ffd166'],6,.9);addFloat(t.x,t.y,30,'-25','#ffd166');
         if(t===guardian){if(!guardian.active){guardian.active=true;msg('⚠️ PYRAXIS, GUARDIAN OF FLAMES, AWAKENS');}
           if(t.hp<=0)killGuardian();}
         else if(t.hp<=0){creatures.splice(creatures.indexOf(t),1);
@@ -282,19 +299,17 @@ function doUse(){
       msg('💚 '+best.sp.name+' ('+best.sp.el+') trusts you and joins your party!');save();}
     else msg(best.sp.name+' eats happily… it’s starting to trust you.');
     return;}
-  // 3) gather
+  // 3) gather — starts a chop animation; resources granted when it lands
+  if(pendingGather)return;
   const tx=Math.round(player.x+player.fx*.9-.5),ty=Math.round(player.y+player.fy*.9-.5);
   const spots=[[tx,ty],[Math.floor(player.x),Math.floor(player.y)],
     [Math.floor(player.x)-1,Math.floor(player.y)],[Math.floor(player.x)+1,Math.floor(player.y)],
     [Math.floor(player.x),Math.floor(player.y)-1],[Math.floor(player.x),Math.floor(player.y)+1]];
-  for(const[sx,sy]of spots){const d=decorAt(sx,sy);
-    if(d!==DEC.NONE&&!harvested.has(dIdx(sx,sy))){
-      harvested.set(dIdx(sx,sy),state.time+75);
-      if(d===DEC.TREE){state.inv.wood+=3;msg('+3 🪵 wood');}
-      else if(d===DEC.BERRY){state.inv.berry+=3;msg('+3 🍓 berries');}
-      else if(d===DEC.ROCK){state.inv.stone+=3;msg('+3 🪨 stone');}
-      else if(d===DEC.CRYSTAL){state.inv.crystal+=2;msg('+2 💎 crystal');}
-      else if(d===DEC.SHROOM){state.inv.spore+=2;msg('+2 ✨ glowspore');}
+  for(const[gx,gy]of spots){const d=decorAt(gx,gy);
+    if(d!==DEC.NONE&&!harvested.has(dIdx(gx,gy))){
+      pendingGather={tx:gx,ty:gy,d,timer:.55};
+      player.chopT=.55;
+      shakes.set(dIdx(gx,gy),state.time+.6);
       return;}}
   msg('Nothing to use here. Find trees, rocks, crystals, creatures or generators.');
 }
@@ -325,9 +340,9 @@ function moveEntity(e,vx,vy,dt){
 }
 function nearCampfire(p,rad){return campfires.some(f=>dist(p,f)<rad);}
 
-let spawnT=0,saveT=0;
+let spawnT=0,saveT=0,dustT=0;
 function update(dt){
-  state.time+=dt;state.clock=(state.clock+dt)%DAY;
+  state.time+=dt;state.clock=(state.clock+dt)%DAY;gDt=dt||.016;
   // --- player movement (screen intent -> iso world direction)
   const ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.dx;
   const iy=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.dy;
@@ -360,6 +375,7 @@ function update(dt){
       if(d>(foe?((foe.r||.35)+.5):.4)){const s=foe?3.8:Math.min(5.5,d*2.2);
         moveEntity(c,(go.x-c.x)/d*s,(go.y-c.y)/d*s,dt);}
       else if(foe&&c.atkT<=0){c.atkT=.8;foe.hp-=12;foe.hitT=.15;
+        addFloat(foe.x,foe.y,26,'-12','#9fd8ff');
         if(foe===guardian){if(foe.hp<=0)killGuardian();}
         else if(foe.hp<=0){const ix=creatures.indexOf(foe);if(ix>=0)creatures.splice(ix,1);}}
       continue;}
@@ -369,7 +385,8 @@ function update(dt){
       if(c.sp.night&&!isNight()){creatures.splice(i,1);continue;}
       if(d<9&&!(c.sp.night&&nearCampfire(player,5))){
         if(d>.75)moveEntity(c,(player.x-c.x)/d*2.9,(player.y-c.y)/d*2.9,dt);
-        else if(c.atkT<=0&&player.hurtCd<=0){c.atkT=.9;player.hurtCd=.35;player.hp-=c.sp.dmg;}
+        else if(c.atkT<=0&&player.hurtCd<=0){c.atkT=.9;player.hurtCd=.35;player.hp-=c.sp.dmg;
+          addFloat(player.x,player.y,32,'-'+c.sp.dmg,'#ff9f9f');}
         continue;}}
     // wander
     c.wanderT-=dt;
@@ -394,7 +411,8 @@ function update(dt){
   // --- projectiles
   for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
-    if(dist(p,player)<.55&&player.hurtCd<=0){player.hurtCd=.4;player.hp-=12;p.life=0;}
+    if(dist(p,player)<.55&&player.hurtCd<=0){player.hurtCd=.4;player.hp-=12;p.life=0;
+      addFloat(player.x,player.y,32,'-12','#ff9f9f');burst(player.x,player.y,18,['#ff7b2d','#ffd166'],8,1);}
     if(p.life<=0)projectiles.splice(i,1);}
   // --- spawns
   spawnT-=dt;
@@ -408,6 +426,39 @@ function update(dt){
         let pool=SPECIES.filter(s=>s.biome===b&&!s.night);
         if(isNight()&&Math.random()<.45)pool=[speciesById('nightwisp')];
         if(pool.length)spawnCreature(pool[Math.floor(Math.random()*pool.length)],x,y,false);}}}
+  // --- gather completion (chop lands)
+  if(pendingGather){pendingGather.timer-=dt;
+    if(pendingGather.timer<=0){const pg=pendingGather;pendingGather=null;
+      harvested.set(dIdx(pg.tx,pg.ty),state.time+75);
+      const cx=pg.tx+.5, cy=pg.ty+.5;
+      if(pg.d===DEC.TREE){state.inv.wood+=3;addFloat(cx,cy,32,'+3 🪵');
+        burst(cx,cy,22,['#6fbf5c','#3f8541','#8a5a2e'],14,1.5);}
+      else if(pg.d===DEC.BERRY){state.inv.berry+=3;addFloat(cx,cy,16,'+3 🍓');
+        burst(cx,cy,10,['#e8465a','#7fae5a'],10,1.1);}
+      else if(pg.d===DEC.ROCK){state.inv.stone+=3;addFloat(cx,cy,14,'+3 🪨');
+        burst(cx,cy,10,['#8d8d95','#6f6f78','#a2a2ae'],12,1.4);}
+      else if(pg.d===DEC.CRYSTAL){state.inv.crystal+=2;addFloat(cx,cy,20,'+2 💎');
+        burst(cx,cy,14,['#c9a6ff','#8f6ad8','#ffffff'],12,1.4);}
+      else if(pg.d===DEC.SHROOM){state.inv.spore+=2;addFloat(cx,cy,14,'+2 ✨');
+        burst(cx,cy,12,['#49e0c8','#9ff2e2'],10,1.1);}}}
+  player.chopT=Math.max(0,(player.chopT||0)-dt);
+  // --- particles & floating text
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];
+    p.life-=dt;if(p.life<=0){particles.splice(i,1);continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    p.vz-=(p.g??170)*dt;p.z+=p.vz*dt;
+    if(p.z<0){p.z=0;p.vz*=-.35;p.vx*=.6;p.vy*=.6;}}
+  for(let i=floats.length-1;i>=0;i--){const fl=floats[i];
+    fl.life-=dt;fl.z+=34*dt;if(fl.life<=0)floats.splice(i,1);}
+  // --- run dust behind the player
+  dustT-=dt;
+  if(player.mv>.5&&dustT<=0){dustT=.16;
+    particles.push({x:player.x,y:player.y,z:2,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+      vz:22+Math.random()*16,g:60,life:.45,max:.45,col:'rgba(180,170,150,.55)',r:2.2});}
+  // --- campfire embers
+  for(const fc of campfires)if(Math.random()<dt*5&&dist(fc,player)<26)
+    particles.push({x:fc.x,y:fc.y,z:12,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,
+      vz:26+Math.random()*22,g:-14,life:.9,max:.9,col:Math.random()<.5?'#ffb14d':'#ff7b2d',r:1.6});
   // decor respawn cleanup
   if((state.time|0)%5===0)for(const[k,t]of harvested)if(t<state.time)harvested.delete(k);
   // autosave
@@ -677,7 +728,8 @@ function render(){
 
   function drawDecor(tx,ty,d){
     const wx=tx+.5,wy=ty+.5,g=hAt(tx,ty);
-    const sx=PX(wx,wy), sy=PYg(wx,wy)-g;
+    const shk=shakes.get(dIdx(tx,ty));
+    const sx=PX(wx,wy)+(shk>state.time?Math.sin(state.time*46)*2.2:0), sy=PYg(wx,wy)-g;
     const b=bAt(tx,ty);
     if(d===DEC.TREE){
       const sway=Math.sin(state.time*1.3+tx*1.7+ty)*1.4;
@@ -764,9 +816,20 @@ function render(){
   function drawCreature(c){
     const g=ghW(c.x,c.y), sx=PX(c.x,c.y), syG=PYg(c.x,c.y)-g;
     const sp=c.sp, t=state.time, bob=Math.sin(t*5+c.ph)*1.5;
-    shadow(sx,syG+1,sp.id==='nightwisp'?8:11);
+    // run cycle from actual displacement since last drawn frame
+    const vdx=c.x-(c.dx0??c.x), vdy=c.y-(c.dy0??c.y);
+    c.dx0=c.x;c.dy0=c.y;
+    const spd=Math.min(Math.hypot(vdx,vdy)/gDt,6), run=Math.min(spd/4,1);
+    const hop=run>.1?Math.abs(Math.sin(t*11+c.ph))*3.4*run:0;
+    if(run>.5&&sp.id!=='nightwisp'&&Math.random()<.22)
+      particles.push({x:c.x,y:c.y,z:1,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,
+        vz:18+Math.random()*14,g:60,life:.4,max:.4,col:'rgba(180,170,150,.5)',r:1.8});
+    shadow(sx,syG+1,(sp.id==='nightwisp'?8:11)-run*2);
     ctx.save();
-    ctx.translate(sx,syG+(sp.id==='nightwisp'?-6+bob*1.6:bob*.4));
+    ctx.translate(sx,syG+(sp.id==='nightwisp'?-6+bob*1.6:bob*.4)-hop);
+    if(run>.1&&sp.id!=='nightwisp'){
+      ctx.rotate(.13*run*Math.sign((vdx-vdy)||1));
+      ctx.scale(1,1-.09*Math.abs(Math.sin(t*11+c.ph))*run);}
     ctx.lineCap='butt';
     SPRITES[sp.id](c,t);
     if(c.hitT>0){ctx.globalAlpha=.55;ctx.fillStyle='#fff';
@@ -813,6 +876,14 @@ function render(){
     // chest panel with status light
     ctx.fillStyle='#e46a2e';ctx.fillRect(-4,-12,8,3);
     ctx.fillStyle='#3ddc84';ctx.fillRect(-3,-11.3,2,1.6);
+    // hatchet swing while gathering
+    if(player.chopT>0){const prog=1-player.chopT/.55, ang=Math.sin(prog*Math.PI*4)*.9;
+      ctx.save();ctx.translate(ux*8,-11);ctx.rotate((ang+.4)*(ux>=0?1:-1));
+      ctx.strokeStyle='#8a5a2e';ctx.lineWidth=2.5;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(0,-10);ctx.stroke();
+      ctx.fillStyle='#cdd6e4';
+      ctx.beginPath();ctx.moveTo(-.5,-10);ctx.quadraticCurveTo(-7,-9,-6.5,-3.5);ctx.lineTo(-.5,-7);ctx.closePath();ctx.fill();
+      ctx.restore();}
     // helmet
     const hg=ctx.createRadialGradient(-3,-24,1.5,0,-22,8);
     hg.addColorStop(0,'#ffffff');hg.addColorStop(.7,'#eef1f7');hg.addColorStop(1,'#b3bdd2');
@@ -939,6 +1010,10 @@ function render(){
     addSprite(guardian.x+guardian.y,()=>drawGuardian());
   for(const p of projectiles)if(p.x>x0&&p.x<x1&&p.y>y0&&p.y<y1)
     addSprite(p.x+p.y,(pp=>()=>drawProj(pp))(p));
+  for(const p of particles)if(p.x>x0&&p.x<x1&&p.y>y0&&p.y<y1)
+    addSprite(p.x+p.y,(pp=>()=>{const sxp=PX(pp.x,pp.y),syp=PYg(pp.x,pp.y)-ghW(pp.x,pp.y)-pp.z;
+      ctx.globalAlpha=Math.max(0,pp.life/pp.max);ctx.fillStyle=pp.col;
+      ctx.beginPath();ctx.arc(sxp,syp,pp.r,0,7);ctx.fill();ctx.globalAlpha=1;})(p));
   addSprite(player.x+player.y,drawPlayer);
 
   // paint terrain + sprites in depth order
@@ -947,6 +1022,13 @@ function render(){
     const arr=buckets[s-smin];
     if(arr){arr.sort((p,q)=>p.d-q.d);for(const it of arr)it.fn();}
   }
+
+  // floating pickup/damage text
+  if(floats.length){ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+    ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=3;
+    for(const fl of floats){ctx.globalAlpha=clamp(fl.life/1.2,0,1);ctx.fillStyle=fl.col;
+      ctx.fillText(fl.txt,PX(fl.x,fl.y),PYg(fl.x,fl.y)-ghW(fl.x,fl.y)-fl.z);}
+    ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='left';}
 
   // compass to next objective
   {let tgt=null;
@@ -1034,6 +1116,9 @@ btnNew.addEventListener('click',()=>{try{localStorage.removeItem(SAVE_KEY)}catch
 document.getElementById('btnKeep').addEventListener('click',()=>{
   document.getElementById('winOv').style.display='none';});
 addEventListener('visibilitychange',()=>{if(document.hidden&&running)save();});
+// installable PWA: register service worker where supported (https hosting)
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 // debug/test hook (harmless in production)
 window.__pg={player,state,GENS,guardian,creatures,campfires,speciesById,spawnCreature,doUse,doAttack};
 </script>

@@ -192,14 +192,18 @@ const guardian={x:guardianHome.x,y:guardianHome.y,r:1.1,hp:600,maxhp:600,active:
   atkT:0,hitT:0,alive:true};
 
 const SPECIES=[
-  {id:'leafling', name:'Leafling', el:'🌿', biome:BIOME.FOREST, col:'#6bbf59', ear:'leaf', feed:1, hostile:false},
-  {id:'sunlop',   name:'Sunlop',   el:'☀️', biome:BIOME.SAVAN,  col:'#f2d15c', ear:'long', feed:1, hostile:false},
-  {id:'glowpole', name:'Glowpole', el:'💧', biome:BIOME.SWAMP,  col:'#59c9c0', ear:'fin',  feed:2, hostile:false},
-  {id:'flurrite', name:'Flurrite', el:'❄️', biome:BIOME.TUNDRA, col:'#cfe9f4', ear:'round',feed:2, hostile:false},
-  {id:'shardling',name:'Shardling',el:'⛰️', biome:BIOME.CRYST,  col:'#a08fd8', ear:'spike',feed:2, hostile:false},
-  {id:'cindcub',  name:'Cindcub',  el:'🔥', biome:BIOME.VOLC,   col:'#e8823a', ear:'round',feed:2, hostile:false},
-  {id:'ashimp',   name:'Ash Imp',  el:'🔥', biome:BIOME.VOLC,   col:'#8a4a3a', ear:'spike',feed:0, hostile:true, hp:50, dmg:8},
-  {id:'nightwisp',name:'Night Wisp',el:'🌑',biome:-1,           col:'#4a4570', ear:'none', feed:0, hostile:true, hp:35, dmg:7, night:true},
+  {id:'leafling', name:'Leafling', el:'🌿', biome:BIOME.FOREST, col:'#6bbf59', feed:1, hostile:false},
+  {id:'thistlehog',name:'Thistlehog',el:'🌿',biome:BIOME.FOREST,col:'#8a9a4e', feed:2, hostile:false},
+  {id:'sunlop',   name:'Sunlop',   el:'🌌', biome:BIOME.SAVAN,  col:'#f2d15c', feed:1, hostile:false},
+  {id:'glowpole', name:'Glowpole', el:'💧', biome:BIOME.SWAMP,  col:'#59c9c0', feed:2, hostile:false},
+  {id:'wispurr',  name:'Wispurr',  el:'🌑', biome:BIOME.SWAMP,  col:'#6a5a92', feed:2, hostile:false},
+  {id:'puddlet',  name:'Puddlet',  el:'💧', biome:BIOME.SAND,   col:'#7cc4e8', feed:1, hostile:false},
+  {id:'flurrite', name:'Flurrite', el:'❄️', biome:BIOME.TUNDRA, col:'#cfe9f4', feed:2, hostile:false},
+  {id:'shardling',name:'Shardling',el:'🪨', biome:BIOME.CRYST,  col:'#a08fd8', feed:2, hostile:false},
+  {id:'staticub', name:'Staticub', el:'⚡', biome:BIOME.CRYST,  col:'#f2df7a', feed:2, hostile:false},
+  {id:'cindcub',  name:'Cindcub',  el:'🔥', biome:BIOME.VOLC,   col:'#e8823a', feed:2, hostile:false},
+  {id:'ashimp',   name:'Ashimp',   el:'🔥', biome:BIOME.VOLC,   col:'#8a4a3a', feed:0, hostile:true, hp:50, dmg:8},
+  {id:'nightwisp',name:'Night Wisp',el:'🌑',biome:-1,           col:'#4a4570', feed:0, hostile:true, hp:35, dmg:7, night:true},
 ];
 const speciesById=id=>SPECIES.find(s=>s.id===id);
 
@@ -652,6 +656,123 @@ ashimp(c,t){
   ctx.beginPath();ctx.moveTo(-4,-9.5);
   for(let i=0;i<4;i++)ctx.lineTo(-4+2*(i+1),i%2?-9.5:-8.3);
   ctx.stroke();
+},
+puddlet(c,t){
+  const bb=Math.sin(t*3+c.ph)*.6;
+  // fin tail
+  ctx.fillStyle='#5da3c9';
+  ctx.beginPath();ctx.moveTo(-7,-6);ctx.quadraticCurveTo(-13,-8,-12,-3);ctx.quadraticCurveTo(-10,-2,-7,-3);ctx.closePath();ctx.fill();
+  E(-3.5,-1.2,2.8,1.7,'#5da3c9');E(3.5,-1.2,2.8,1.7,'#5da3c9');
+  // body
+  ctx.fillStyle=RG(0,-10,11,[[0,'#b8e2f6'],[.55,'#7cc4e8'],[1,'#3f7fa8']]);
+  ctx.beginPath();ctx.ellipse(0,-10,8.5,9,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(25,60,90,.4)';ctx.lineWidth=1.3;ctx.stroke();
+  E(0,-7,5,5.5,'#f3e9d4');
+  // small round ears
+  E(-5,-18,1.8,1.8,'#7cc4e8');E(5,-18,1.8,1.8,'#7cc4e8');
+  EYES(0,-14,1.9,3.4);
+  E(0,-11.6,1.4,1,'#39536b');
+  // whiskers
+  ctx.strokeStyle='rgba(40,70,100,.5)';ctx.lineWidth=.9;
+  ctx.beginPath();ctx.moveTo(3,-11.5);ctx.lineTo(8,-12.5);ctx.moveTo(3,-10.8);ctx.lineTo(8,-10.5);
+  ctx.moveTo(-3,-11.5);ctx.lineTo(-8,-12.5);ctx.moveTo(-3,-10.8);ctx.lineTo(-8,-10.5);ctx.stroke();
+  // treasured water bubble
+  const bub=ctx.createRadialGradient(-1,-4+bb,.5,0,-3.5+bb,4.5);
+  bub.addColorStop(0,'rgba(230,250,255,.95)');bub.addColorStop(.6,'rgba(140,210,245,.6)');bub.addColorStop(1,'rgba(90,170,220,.35)');
+  ctx.fillStyle=bub;ctx.beginPath();ctx.arc(0,-3.5+bb,4.5,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(-1.6,-5+bb,1.1,0,7);ctx.fill();
+  // paws holding it
+  E(-3,-5.5+bb,1.6,1.2,'#7cc4e8');E(3,-5.5+bb,1.6,1.2,'#7cc4e8');
+},
+thistlehog(c,t){
+  // burr spikes over the back
+  ctx.fillStyle='#6f7d3a';
+  for(let i=0;i<8;i++){const a=Math.PI+(i/7)*Math.PI;
+    const bx=Math.cos(a)*8.5, by=-9+Math.sin(a)*8.5;
+    const ex=Math.cos(a)*13, ey=-9+Math.sin(a)*13;
+    const qx=Math.cos(a+.35)*8, qy=-9+Math.sin(a+.35)*8;
+    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex,ey);ctx.lineTo(qx,qy);ctx.closePath();ctx.fill();}
+  E(-4,-1.2,2.8,1.8,'#7a6a3e');E(4,-1.2,2.8,1.8,'#7a6a3e');
+  // body
+  ctx.fillStyle=RG(0,-9,10,[[0,'#b9c26e'],[.55,'#8a9a4e'],[1,'#55622c']]);
+  ctx.beginPath();ctx.ellipse(0,-9,9,7.5,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(40,50,20,.45)';ctx.lineWidth=1.3;ctx.stroke();
+  // snout
+  E(6,-8,3.6,2.8,'#d9a3a0');
+  E(5.2,-8,.7,.9,'#8a5a58');E(6.9,-8,.7,.9,'#8a5a58');
+  // tusk
+  ctx.fillStyle='#f2e8cf';
+  ctx.beginPath();ctx.moveTo(3.5,-6);ctx.lineTo(4.8,-3.6);ctx.lineTo(5.8,-6);ctx.closePath();ctx.fill();
+  // ears
+  ctx.fillStyle='#8a9a4e';
+  ctx.beginPath();ctx.moveTo(-2,-15);ctx.lineTo(0,-19.5);ctx.lineTo(2.5,-15.5);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-6.5,-14);ctx.lineTo(-5.5,-18.5);ctx.lineTo(-3,-15);ctx.closePath();ctx.fill();
+  EYES(1,-11.5,1.6,3.2);
+  // grumpy brows
+  ctx.strokeStyle='#3c451e';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(-3.4,-13.8);ctx.lineTo(-.6,-13);ctx.moveTo(5.4,-13.8);ctx.lineTo(2.6,-13);ctx.stroke();
+},
+staticub(c,t){
+  // static fur tufts
+  ctx.fillStyle='#e8cf5a';
+  for(let i=0;i<7;i++){const a=Math.PI+(i/6)*Math.PI;
+    const bx=Math.cos(a)*8.2, by=-11+Math.sin(a)*8.2;
+    const ex=Math.cos(a)*12.5+(i%2?1.5:-1.5), ey=-11+Math.sin(a)*12.5;
+    const qx=Math.cos(a+.3)*7.8, qy=-11+Math.sin(a+.3)*7.8;
+    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex,ey);ctx.lineTo(qx,qy);ctx.closePath();ctx.fill();}
+  E(-4,-1.3,3,2,'#c9a83e');E(4,-1.3,3,2,'#c9a83e');
+  // body
+  ctx.fillStyle=RG(0,-10,11,[[0,'#fff2ae'],[.55,'#f2df7a'],[1,'#b8943a']]);
+  ctx.beginPath();ctx.ellipse(0,-10,8.6,8.8,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(90,70,20,.4)';ctx.lineWidth=1.3;ctx.stroke();
+  // round ears
+  E(-5.5,-17.5,2.6,2.6,'#f2df7a');E(5.5,-17.5,2.6,2.6,'#f2df7a');
+  E(-5.5,-17.5,1.2,1.2,'#c98a2e');E(5.5,-17.5,1.2,1.2,'#c98a2e');
+  // muzzle
+  E(0,-8.5,3.4,2.6,'#fff4cf');
+  E(0,-9.6,1.2,.9,'#7a5a1e');
+  EYES(0,-12.5,1.8,3.4);
+  // lightning cheek marks
+  ctx.strokeStyle='#3fa7e8';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(-7.5,-11.5);ctx.lineTo(-6,-10.7);ctx.lineTo(-7.2,-9.8);
+  ctx.moveTo(7.5,-11.5);ctx.lineTo(6,-10.7);ctx.lineTo(7.2,-9.8);ctx.stroke();
+  // crackling static arcs
+  if(Math.sin(t*6+c.ph)>.6){ctx.strokeStyle='rgba(140,220,255,.85)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(-10,-14);ctx.lineTo(-12,-16);ctx.lineTo(-10.5,-17.5);
+    ctx.moveTo(10,-13);ctx.lineTo(12,-15);ctx.lineTo(10.5,-16.5);ctx.stroke();}
+  // bolt tail
+  ctx.fillStyle='#ffd94f';
+  ctx.beginPath();ctx.moveTo(-8,-8);ctx.lineTo(-12,-10);ctx.lineTo(-10.5,-7.5);ctx.lineTo(-14,-9);ctx.lineTo(-11,-5.5);ctx.lineTo(-9,-6.5);ctx.closePath();ctx.fill();
+},
+wispurr(c,t){
+  const g2=Math.sin(t*4+c.ph)*.5+.5;
+  // soft violet aura
+  const og=ctx.createRadialGradient(0,-11,2,0,-11,17);
+  og.addColorStop(0,'rgba(150,110,255,'+(0.18+g2*.12).toFixed(2)+')');og.addColorStop(1,'rgba(150,110,255,0)');
+  ctx.fillStyle=og;ctx.beginPath();ctx.arc(0,-11,17,0,7);ctx.fill();
+  // curling tail with glow tip
+  ctx.strokeStyle='#5a4a85';ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(7,-6);ctx.quadraticCurveTo(13,-8,13,-14);ctx.quadraticCurveTo(13,-17,10.5,-17);ctx.stroke();
+  ctx.fillStyle='rgba(190,160,255,.9)';ctx.beginPath();ctx.arc(10.3,-17.2,2,0,7);ctx.fill();
+  // sitting cat silhouette
+  ctx.fillStyle=RG(0,-10,11,[[0,'#7a6aa8'],[.55,'#544a7d'],[1,'#2c2748']]);
+  ctx.beginPath();ctx.moveTo(0,-19);
+  ctx.quadraticCurveTo(8,-15,7.5,-6);ctx.quadraticCurveTo(7,-1.5,0,-1.5);
+  ctx.quadraticCurveTo(-7,-1.5,-7.5,-6);ctx.quadraticCurveTo(-8,-15,0,-19);ctx.fill();
+  ctx.beginPath();ctx.arc(0,-17,6.4,0,7);ctx.fill();
+  // wisp-flame ear tips
+  const earW=(dx)=>{ctx.fillStyle='#544a7d';
+    ctx.beginPath();ctx.moveTo(dx-2.6,-20.5);ctx.lineTo(dx,-27-g2*1.5);ctx.lineTo(dx+2.6,-20.8);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(190,160,255,.8)';
+    ctx.beginPath();ctx.arc(dx,-26.5-g2*1.5,1.2,0,7);ctx.fill();};
+  earW(-4);earW(4);
+  // glowing purple eyes
+  const ge=(dx)=>{const eg2=ctx.createRadialGradient(dx,-17.5,.3,dx,-17.5,2.4);
+    eg2.addColorStop(0,'#e9d9ff');eg2.addColorStop(.6,'#a97ef2');eg2.addColorStop(1,'rgba(150,110,255,0)');
+    ctx.fillStyle=eg2;ctx.beginPath();ctx.arc(dx,-17.5,2.4,0,7);ctx.fill();};
+  ge(-2.8);ge(2.8);
+  // glowing paw pads
+  E(-3,-1.2,1.8,1.1,'rgba(190,160,255,.55)');E(3,-1.2,1.8,1.1,'rgba(190,160,255,.55)');
 },
 nightwisp(c,t){
   const wv=Math.sin(t*3+c.ph)*1.5;

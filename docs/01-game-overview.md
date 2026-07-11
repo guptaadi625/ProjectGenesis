@@ -16,7 +16,7 @@ The player is **Pioneer 7**, deployed to **Aurelia** — a planet that should ha
 ## Gameplay Pillars
 
 1. **Open-world exploration** — a seamless continent of 10 biomes with no loading screens between regions.
-2. **Creature collection & taming** — 132 creatures on Planet One; befriend, rescue, capture, hatch, evolve.
+2. **Creature collection & taming** — 108 pets on Planet One; befriend, rescue, capture, hatch, evolve.
 3. **Base building & automation** — creatures staff farms, mines, and factories; the base works while you explore.
 4. **Survival** — hunger, temperature, oxygen (early game), weather, and hazards that each biome expresses differently.
 5. **Terraforming** — the macro-objective; five stages that physically transform the world.

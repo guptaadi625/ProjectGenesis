@@ -43,5 +43,5 @@ Towers are visible from across the map — navigation landmarks and aspiration m
 ## Structural Rules
 
 - Guardians can be fought in almost any order (Astrion last); recommended order = list order, but tuning supports sequence-breaking with high-loyalty parties.
-- Each guardian defeated: +3% Genesis Index, one Genesis technology, one player ability, one Echo bonding quest (creatures 130–135), one Hall of Origins door.
+- Each guardian defeated: +3% Genesis Index, one Genesis technology, one player ability, one Guardian Echo bonding quest, one Hall of Origins door.
 - **Rematches:** defeated guardians offer weekly "sparring" rematches with modifiers — the endgame combat playlist, and the source of cosmetic Architect gear.

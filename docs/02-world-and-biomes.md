@@ -1,116 +1,254 @@
-# 02 — World & Biomes: Aurelia (Planet One)
+# 🪐 Aurelia Biomes Encyclopedia (Planet One)
 
-Aurelia is a single seamless continent ringed by ocean, roughly 8 × 8 km of playable space, with a vertical range from deep caverns (-400 m) to floating islands (+900 m). Biomes blend at their borders; each has exclusive resources, hazards, rare creatures, hidden dungeons, and a mini-boss.
-
-**Landing site:** the player's drop-pod crashes on the edge of the Emerald Forests — the gentlest biome — near a ruined Architect atmosphere generator.
+Aurelia is a complex, procedurally generated alien ecosystem spanning 10 distinct biomes. Below is the detailed master catalog of every region, detailing its atmosphere, flora (special trees), weather patterns, hazards, resources, and ruins.
 
 ---
 
-## 1. Emerald Forests *(starting biome)*
+## 1. Emerald Forests
 
-Rolling hills of jade-canopy trees, sun shafts, drifting spore-motes, rivers with wooden-bridge ruins.
+### 🌿 Visuals & Atmosphere
+A lush, rolling landscape shaded by massive jade-canopy trees. Soft sun shafts pierce the thick leaves, lighting up glowing spore-motes that drift on the gentle breeze. Rivers of crystal-clear water run through ancient ruins of wooden suspension bridges.
 
-- **Exclusive resources:** Heartwood (tier-1 building), Sapfruit (food/medicine), Verdant Fiber (cloth), Chlorophyte shards (Nature tech).
-- **Hazards:** Thornvine thickets (snare + bleed), spore clouds at dusk (drowsiness), territorial packs at night.
-- **Rare creatures:** Sylquill, Verdantler (see Compendium).
-- **Hidden dungeon — The Root Hollow:** a labyrinth inside a continent-spanning root system; puzzle doors open only when a Nature creature sings at resonance stones.
-- **Mini-boss — Bramblemaw:** a corrupted plant-beast fused with a broken Architect drone; drops the **Pruning Core** (unlocks farming automation).
+*   **Color Palette:** Jade, emerald, moss green, deep mahogany brown, soft yellow sunbeams.
+*   **Acoustics:** Wind rustling leafy canopies, songbird twitters, running rivers.
+
+### 🌳 Special Flora & Trees
+*   **Eldergrove Heartwood Pine:** Giant, slow-growing pines with thick plates of bark resembling interlocking shields. The wood is extremely dense and contains glowing sap.
+*   **Sapfruit Shrub:** Dense bushes with heart-shaped red fruits that contain natural healing gels and glucose.
+*   **Thornvine Creeper:** Thick, barbed brambles that cover pathways, snaring legs.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Heartwood` (tier-1 building), `Sapfruit` (food/healing), `Verdant Fiber` (clothing), `Chlorophyte Shards` (Nature tech).
+*   **Hazards:** Thornvine snare locks, twilight spore clouds that cause drowsiness, nocturnal predator packs.
+*   **Survival Gear Needed:** Basic leather boots (prevents thorn damage), torch (disperses night wisps).
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** Ruined Forest Atmosphere Spire (Forest Generator).
+*   **Hidden Dungeon — The Root Hollow:** An underground maze hollowed out inside the taproots of the world's oldest Eldergrove. Doors unlock only when a wind creature sings at specific resonant frequency stones.
+*   **Mini-Boss — Bramblemaw:** A corrupted bear-shaped wood-construct fused with malfunctioning Architect gear.
+    *   *Reward:* **Pruning Core** (Unlocks farming automation).
+
+---
 
 ## 2. Crystal Mountains
 
-Prismatic peaks that refract sunset into auroras at ground level; crystal chimes hum in the wind; thin air above the snowline.
+### 🏔️ Visuals & Atmosphere
+A stark, high-altitude landscape of jagged prismatic rock formations that refract sunrise and sunset into glowing auroral ribbons across the snow. The wind blowing through hollow crystals creates a haunting chime-like melody.
 
-- **Exclusive resources:** Resonance Crystal (power storage), Skysteel ore (tier-3 metal), Prism Dust (optics/research), Echo Geodes (creature lures).
-- **Hazards:** Thin air (oxygen drain above 600 m), crystal avalanches triggered by loud abilities, lightning strikes on exposed ridges.
-- **Rare creatures:** Prismarch, Chimewing.
-- **Hidden dungeon — The Singing Vault:** an Architect acoustics lab; players redirect light beams through crystal lenses to open the score-door.
-- **Mini-boss — Shardhorn Colossus:** a crystal-armored ram-titan; shatter its armor plates in the right order. Drops **Resonant Heart** (unlocks power grids).
+*   **Color Palette:** Prismatic white, magenta refractions, slate grey, amethyst purple.
+*   **Acoustics:** Crystal wind chimes, whistling alpine wind, deep rumblings of sliding rocks.
 
-## 3. Floating Islands
+### 🌳 Special Flora & Trees
+*   **Prismatic Willow:** Stunted, bonsai-like trees with leaves of clear, glass-like silica that chime in the wind.
+*   **Lithoflower:** Lichen that grows on pure quartz, converting mineral content into crystalline resonance dust.
 
-Gravity-defying landmasses tethered by waterfalls that fall *upward*; rope-bridge wrecks; nests of sky creatures.
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Resonance Crystal` (energy cells), `Skysteel Ore` (tier-3 metal), `Prism Dust` (optics/research), `Echo Geodes` (creature lures).
+*   **Hazards:** Altitude-induced oxygen depletion, crystal avalanches triggered by loud sound abilities, lightning strikes on iron-ore ridges.
+*   **Survival Gear Needed:** Oxygen recycler or Flying Mount (above 600m), insulated wool coat.
 
-- **Exclusive resources:** Levistone (anti-gravity construction), Cloudbloom (potion base), Zephyr Silk, Aetherium motes (Wind tech).
-- **Hazards:** Fall risk (updrafts save you only near waterfalls), sudden gale fronts, island drift (paths change daily).
-- **Rare creatures:** Zephyrion, Nimbusk.
-- **Hidden dungeon — The Hanging Sanctum:** an inverted temple beneath the largest island, entered by riding an updraft down.
-- **Mini-boss — Galecrown Roc:** a storm-bird that pushes players toward island edges. Drops **Levikeel** (unlocks gliders and sky-dock construction).
-
-## 4. Golden Savannah
-
-Amber grass seas, monolithic termite-spire towers, herds crossing at dawn, watering-hole social hubs for creatures.
-
-- **Exclusive resources:** Sunwheat (staple crop), Amber Resin (adhesives), Grazer Hide (armor), Solar Blooms (Light tech).
-- **Hazards:** Grass fires in dry season, stampedes, midday heat exhaustion, ambush predators in tall grass.
-- **Rare creatures:** Solmane, Duskstrider.
-- **Hidden dungeon — The Sunken Watering Hall:** ruins beneath the great oasis; drain it by rerouting three aqueducts.
-- **Mini-boss — Emberlion Alpha:** leads a pride; fighting it alone is brutal — befriending savannah creatures first turns the pride neutral. Drops **Solar Mane Sigil** (unlocks solar power).
-
-## 5. Volcanic Wastelands
-
-Black glass plains, rivers of slow lava, geyser fields, obsidian arches, ashfall snow.
-
-- **Exclusive resources:** Obsidian (blades), Ignium ore (Fire tech), Sulfur (explosives/medicine), Magma Pearls (smelting cores).
-- **Hazards:** Ambient heat (requires cooling), lava, geyser bursts, ash storms that blind and choke.
-- **Rare creatures:** Pyroclast, Cindershell.
-- **Hidden dungeon — The Forge Below:** the Architects' foundry, still running; conveyor puzzles over lava flows.
-- **Mini-boss — Magmaw Serpent:** erupts from lava pools; lure it onto cooled rock to crack its shell. Drops the **Everforge Ember** (unlocks advanced smelting).
-
-## 6. Frozen Tundra
-
-White silence, glacier canyons, frozen lakes with things visible beneath the ice, auroras every clear night.
-
-- **Exclusive resources:** Cryonite (cooling tech), Frostbloom (antidotes), Glacial Core fragments (Ice tech), Mammoth Wool.
-- **Hazards:** Hypothermia, blizzards (whiteout navigation), thin ice, crevasse fields.
-- **Rare creatures:** Aurorix, Glacierne.
-- **Hidden dungeon — The Frozen Archive:** an Architect data-vault entombed in a glacier; melting the wrong walls floods it.
-- **Mini-boss — Permafrost Behemoth:** a sleeping giant mistaken for a hill; waking it is the fight. Drops **Cryo Heart** (unlocks refrigeration and cold-climate building).
-
-## 7. Bioluminescent Swamps
-
-Neon-glowing water, giant lilypads that hold a player's weight, firefly rivers at night, mist that carries whale-song from unseen creatures.
-
-- **Exclusive resources:** Glowsap (lighting), Mirefiber (waterproofing), Lumen Algae (biofuel), Phosphor Pearls (Shadow/Light tech).
-- **Hazards:** Toxic gas pockets, quick-mud, parasitic spores (infection meter), predators beneath the waterline.
-- **Rare creatures:** Lumidra, Mirelurk Sovereign.
-- **Hidden dungeon — The Glowing Deep:** underwater cave network navigable only with a Water creature partner lighting and clearing the way.
-- **Mini-boss — Fen Witchcap:** a colossal fungal intelligence controlling spore-puppets; destroy the puppets and it goes blind. Drops the **Symbiote Culture** (unlocks bio-reactors).
-
-## 8. Deep Underground Caverns
-
-A world beneath the world: crystal ceilings like inverted starfields, underground rivers, mushroom groves, Architect machinery in the deepest halls.
-
-- **Exclusive resources:** Voidiron (top-tier metal), Deep Mushrooms (elite food), Geothermal taps, Umbral Shards (Shadow tech).
-- **Hazards:** Total darkness beyond light radius, cave-ins, gas pockets, the **Deep Chorus** (sanity-style meter from ancient echoes at the lowest levels).
-- **Rare creatures:** Nocthowl, Terravore.
-- **Hidden dungeon — The Machine Root:** the trunk of the Architect network — every other dungeon connects to it; final story revelations happen here.
-- **Mini-boss — The Unlit King:** a shadow creature that snuffs light sources; fought by restoring four ancient lamps mid-battle. Drops the **Dark Lens** (unlocks Shadow-creature taming).
-
-## 9. Coral Coastlines
-
-Turquoise shallows, rainbow reef shelves, tidepool mazes, shipwreck-like wrecks of Architect sea-platforms, tide cycles that reveal and hide paths.
-
-- **Exclusive resources:** Reef Coral (chemistry), Brine Crystals, Tideglass, Pearl of Currents (Water tech).
-- **Hazards:** Riptides, tide traps (paths that flood), venomous reef life, storm surges.
-- **Rare creatures:** Coralisk, Maristella.
-- **Hidden dungeon — The Tidelocked Palace:** enterable only during the twin-moon low tide (one real-time hour per in-game week).
-- **Mini-boss — Abyssal Angler:** lures players at night with a false distress beacon light. Drops the **Current Compass** (unlocks boats and underwater breathing tech).
-
-## 10. Ancient Ruins
-
-The Architect capital: kilometer-tall spires overgrown with vines, plazas of unbreakable white stone, dormant machinery that watches you pass. Central to the endgame.
-
-- **Exclusive resources:** Architect Alloy (cannot be crafted, only found), Memory Crystals (story + research boosts), Genesis Cells (terraforming tech).
-- **Hazards:** Security constructs, phase-fields (teleport intruders out), gravity anomalies, the ruins **rearrange** between visits.
-- **Rare creatures:** Custodian, Relichord.
-- **Hidden dungeon — The Hall of Origins:** the story's centerpiece; each Guardian defeated opens one of its six doors.
-- **Mini-boss — Warden Prime:** the last active security construct; can only be damaged while it channels its scan-beam. Drops the **Architect Key** (required for the final Guardian's tower).
+### 🏛️ Structures & Bosses
+*   **Landmark:** Mountain Atmosphere Spire (Highland Generator).
+*   **Hidden Dungeon — The Singing Vault:** An acoustics laboratory of the Architects. Players must route light beams through movable glass prisms to open the central chamber.
+*   **Mini-Boss — Shardhorn Colossus:** A massive ram-beast encased in crystal armor plates. Plates must be broken in a specific order using sonic vibrations.
+    *   *Reward:* **Resonant Heart** (Unlocks electrical grids).
 
 ---
 
-## World Systems
+## 3. Floating Islands
 
-- **Weather:** each biome owns a weather table (savannah grass-fires, tundra blizzards, coastline storm surges). Terraforming stages rewrite these tables (see doc 07).
-- **Day/night:** 48 real minutes per cycle. Night changes creature spawns (nocturnals emerge, diurnals sleep — sleeping creatures are easier to befriend but waking them angers them).
-- **Seasons:** a 4-week meta-cycle (Bloom, High Sun, Harvest, Frost) shifting spawns, crops, and events.
-- **Fast travel:** Waystones (Architect teleporters) — one per biome, must be found and repaired.
+### ☁️ Visuals & Atmosphere
+Gravity-defying islands of rock tethered to the ground by vines and reverse-flowing waterfalls that fall *upward*. Fluffy cloud blankets pass between islands, and storm currents swirl below.
+
+*   **Color Palette:** Cloud white, sky blue, gold moss, violet vine blossoms.
+*   **Acoustics:** Water falling upward, roaring wind gusts, distant sky-serpent calls.
+
+### 🌳 Special Flora & Trees
+*   **Cloudbloom Kelp:** A floating vine that absorbs water droplets from mist and blooms into white, fluffy globes used for featherlight clothing.
+*   **Aether Vines:** Long, glowing purple vines that anchor floating landmasses to the earth, strong enough to climb.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Levistone` (anti-gravity blocks), `Cloudbloom` (potions), `Zephyr Silk`, `Aetherium Motes` (Wind tech).
+*   **Hazards:** Falling off islands (saved only if falling into an upward waterfall updraft), sudden wind gusts, drifting island coordinates.
+*   **Survival Gear Needed:** Glider kit, Gravity anchor belt (prevents drift).
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** Sky-Bridge ruins connecting the three largest floating clusters.
+*   **Hidden Dungeon — The Hanging Sanctum:** An inverted temple hanging from the underside of the largest island. Enter by gliding down from a higher peak.
+*   **Mini-Boss — Galecrown Roc:** A storm-bird that creates cyclones to push players off the island's edge.
+    *   *Reward:* **Levikeel** (Unlocks gliders and sky-docks).
+
+---
+
+## 4. Golden Savannah
+
+### 🌾 Visuals & Atmosphere
+An endless sea of amber tall-grass waving under a burning sun. Giant earth mounds built by insect masons dot the horizon. Watering holes serve as neutral zones where wild creatures gather at dawn.
+
+*   **Color Palette:** Golden-orange, straw yellow, terracotta clay, acacia brown.
+*   **Acoustics:** Dry grass rustling, elephant herds trumpeting, insect clicks.
+
+### 🌳 Special Flora & Trees
+*   **Umbrella Acacia:** Flat-topped trees with broad crowns designed to collect dew and shade the roots. The bark yields sticky resin.
+*   **Sunwheat:** Wild stalks of thick grain that store light energy in their kernels.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Sunwheat` (staple food), `Amber Resin` (adhesives), `Grazer Hide` (armor), `Solar Blooms` (Light tech).
+*   **Hazards:** Midday heat exhaustion, grass fires that spread with wind, stampeding herds, ambush predators hiding in tall grass.
+*   **Survival Gear Needed:** Water canteen, heat-resistant cloak.
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** Savannah Atmosphere Spire (Savannah Generator).
+*   **Hidden Dungeon — The Sunken Watering Hall:** A submerged aqueduct system under the great oasis. Reroute water pipes to drain the dungeon.
+*   **Mini-Boss — Emberlion Alpha:** A solar-charged lion leading a pack.
+    *   *Reward:* **Solar Mane Sigil** (Unlocks solar power modules).
+
+---
+
+## 5. Volcanic Wastelands
+
+### 🌋 Visuals & Atmosphere
+Black obsidian plains split by rivers of glowing lava. Ashfall falls like snow, and sulfur vents plume yellow smoke into the dark red sky. Massive basalt arches tower over geyser basins.
+
+*   **Color Palette:** Obsidian black, lava orange, sulfur yellow, ash grey.
+*   **Acoustics:** Bubbling lava, geyser steam hisses, cracking basalt.
+
+### 🌳 Special Flora & Trees
+*   **Ashen Bramble:** Skeletal bushes that lack leaves, absorbing heat directly from magma vents and bearing glowing sulfur berries.
+*   **Cinder Pine:** Petrified trunks that burn internally with a slow, smokeless flame.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Obsidian` (blades), `Ignium Ore` (Fire tech), `Sulfur` (smelting/medicine), `Magma Pearls`.
+*   **Hazards:** Extreme ambient heat, geyser steam blasts, ash choking, magma pools.
+*   **Survival Gear Needed:** Heat shield suit or Fire-creature partner aura, filtration mask.
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** Caldera Atmosphere Spire (Caldera Generator) and Guardian Arena.
+*   **Hidden Dungeon — The Forge Below:** An automated factory of the Architects suspended above an active magma chamber.
+*   **Mini-Boss — Magmaw Serpent:** A massive worm that swims through lava pools. Lure it onto cold water zones to crack its shell.
+    *   *Reward:* **Everforge Ember** (Unlocks advanced smelting).
+
+---
+
+## 6. Frozen Tundra
+
+### ❄️ Visuals & Atmosphere
+A quiet expanse of snow fields and glacial canyons. Frozen lakes show ancient pre-terraformed ruins locked deep beneath the ice. The night sky is dominated by brilliant green and violet auroras.
+
+*   **Color Palette:** Snow white, ice blue, emerald aurora, midnight indigo.
+*   **Acoustics:** Muffled snow footprints, ice cracking, howling blizzards.
+
+### 🌳 Special Flora & Trees
+*   **Cryo-Cedar:** Evergreen trees coated in permanent sheets of frost. The wood is ice-cold and never decays.
+*   **Frostbloom:** A flower that grows through ice crusts, heating its surroundings slightly to keep from freezing.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Cryonite` (cooling cells), `Frostbloom` (medicine), `Glacial Cores` (Ice tech), `Mammoth Wool`.
+*   **Hazards:** Severe hypothermia, blizzards causing total whiteout, thin ice, crevasse falls.
+*   **Survival Gear Needed:** Fur coat, ice spikes for boots, fire-element warmth.
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** Ruined Research Outpost.
+*   **Hidden Dungeon — The Frozen Archive:** An Architect data-vault entombed in a glacier. Melting the wrong ice walls floods the data rooms.
+*   **Mini-Boss — Permafrost Behemoth:** A giant creature sleeping under a hill of snow.
+    *   *Reward:* **Cryo Heart** (Unlocks refrigeration and cold-climate building).
+
+---
+
+## 7. Bioluminescent Swamps
+
+### 🍄 Visuals & Atmosphere
+A swamp of glowing purple and neon-green water. Giant lilypads support player weights, and fireflies swarm around hanging moss. Thick mists roll in at night, echoing with the deep calls of swamp titans.
+
+*   **Color Palette:** Neon violet, bio-green, swamp black, misty grey.
+*   **Acoustics:** Frog choruses, water splashes, distant low whale-song.
+
+### 🌳 Special Flora & Trees
+*   **Lumen-Weep Willow:** Trees with long, glowing blue moss tendrils hanging down into the water, lighting up the swamp floor.
+*   **Fen Witchcap:** Giant glowing mushrooms with caps the size of small huts.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Glowsap` (torches/light), `Mirefiber` (rope/seals), `Lumen Algae` (biofuel), `Phosphor Pearls`.
+*   **Hazards:** Toxic marsh gas pockets, quick-mud sinks, parasitic swamp infection, underwater predators.
+*   **Survival Gear Needed:** Filtration mask, Swamp boat, Water mount.
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** Ruined Water Treatment facility.
+*   **Hidden Dungeon — The Glowing Deep:** A completely submerged cave network that requires a glowing water mount to navigate.
+*   **Mini-Boss — Fen Witchcap:** A hive-mind fungus that controls spore puppets.
+    *   *Reward:* **Symbiote Culture** (Unlocks bio-reactors).
+
+---
+
+## 8. Deep Underground Caverns
+
+### 💎 Visuals & Atmosphere
+A massive subterranean network. Cave roofs are covered in glowing crystals that look like inverted night skies. Underground rivers, giant mushroom forests, and clicking Architect machinery fill the depths.
+
+*   **Color Palette:** Obsidian black, cobalt blue, gold crystal glints, dark violet.
+*   **Acoustics:** Dripping water, machinery hums, echoes of the deep.
+
+### 🌳 Special Flora & Trees
+*   **Deep Truffle Stool:** Large mushrooms that sprout in absolute darkness, releasing glowing spores when touched.
+*   **Magnet-Root Ivy:** Creeping vines that grow along iron veins, absorbing metallic minerals.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Voidiron` (top-tier metal), `Deep Mushrooms`, `Geothermal Taps`, `Umbral Shards`.
+*   **Hazards:** Absolute darkness, rockfalls, pocket gas explosions, the **Deep Chorus** (sanity-depleting whispers at deep levels).
+*   **Survival Gear Needed:** Mining helmet, lanterns, Sanity stabilizer potion.
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** The Machine Root (central junction of the planet's systems).
+*   **Hidden Dungeon — The Iron Heart:** A deep Architect mining center filled with magnet puzzles.
+*   **Mini-Boss — The Unlit King:** A shadow beast that feeds on light sources. Fought by activating giant mirrors.
+    *   *Reward:* **Dark Lens** (Unlocks taming of Shadow-class creatures).
+
+---
+
+## 9. Coral Coastlines
+
+### 🌊 Visuals & Atmosphere
+Turquoise waters and white sand dunes, decorated with rainbow reef shelves. Tide pools form complex mazes that shift with moon phases. Shipwreck-like ruins of Architect platforms dot the coast.
+
+*   **Color Palette:** Turquoise, sandy white, reef red, coral pink.
+*   **Acoustics:** Crashing waves, seagull calls, sea breeze.
+
+### 🌳 Special Flora & Trees
+*   **Tideglass Kelp:** Stiff, glassy ocean plants that grow in shallow water, reflecting sunlight into colorful patterns.
+*   **Brine Palm:** Palm trees that filter salt water, secreting concentrated salt crystals from their bark.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Reef Coral`, `Brine Crystals`, `Tideglass`, `Pearl of Currents` (Water tech).
+*   **Hazards:** Riptides, tide traps (incoming tide drowns paths), venomous spines, storm surges.
+*   **Survival Gear Needed:** Snorkel (underwater breathing), Speedboat, Swimfins.
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** The Sea-Wall Spire.
+*   **Hidden Dungeon — The Tidelocked Palace:** A temple that can only be entered during low tides (occurs once every in-game week).
+*   **Mini-Boss — Abyssal Angler:** A giant deep-sea fish that lures players at night with a false lighthouse signal.
+    *   *Reward:* **Current Compass** (Unlocks boats and diving gear).
+
+---
+
+## 10. Ancient Ruins
+
+### 🏛️ Visuals & Atmosphere
+A sprawling city of massive white stone spires overgrown with vines. Plazas of unbreakable white ceramic stone stretch for miles, and dormant sentinel drones watch you pass with unblinking blue optical lenses.
+
+*   **Color Palette:** Marble white, gold inlay, teal vines, neon-blue circuitry.
+*   **Acoustics:** Low hums of ancient generators, mechanical clicks, breeze through towers.
+
+### 🌳 Special Flora & Trees
+*   **Aether Oak:** Majestic white trees whose leaves glow gold. They feed on leaking raw energy from the ruins' power grids.
+*   **Circuit Vine:** Thin, copper-colored vines that grow along energy lines to siphon power.
+
+### 🎒 Resources & Hazards
+*   **Exclusive Resources:** `Architect Alloy` (un-craftable metal), `Memory Crystals` (research boosts), `Genesis Cells`.
+*   **Hazards:** Sentinel drones, defensive forcefields, gravity distortion traps, shifting labyrinth corridors.
+*   **Survival Gear Needed:** Disruptor grenades, gravity stabilizers.
+
+### 🏛️ Structures & Bosses
+*   **Landmark:** Tower of the Architects (Endgame portal).
+*   **Hidden Dungeon — The Hall of Origins:** A repository of the planet's database, unlocked only after defeating all six Guardians.
+*   **Mini-Boss — Warden Prime:** The ultimate security construct.
+    *   *Reward:* **Architect Key** (Unlocks the final guardian portal).

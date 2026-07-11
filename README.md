@@ -4,7 +4,7 @@
 
 > *"Exploring a beautiful alien world, befriending incredible creatures, and slowly transforming dead planets into thriving homes for humanity."*
 
-You are a pioneer of the Genesis Initiative — humanity's mission to terraform distant worlds. Alone on a vibrant alien planet, you will explore ten wild biomes, befriend over 130 bio-engineered creatures, build automated settlements, defeat six ancient tower guardians, and terraform the planet for the colony ships that follow.
+You are a pioneer of the Genesis Initiative — humanity's mission to terraform distant worlds. Alone on a vibrant alien planet, you will explore ten wild biomes, befriend 108 bio-engineered pets, build automated settlements, defeat six ancient tower guardians, and terraform the planet for the colony ships that follow.
 
 ## Playable Prototype
 
@@ -20,7 +20,7 @@ It implements: a procedurally generated 2.5D isometric world with 8 biomes, besp
 |---|----------|----------|
 | 01 | [Game Overview](docs/01-game-overview.md) | Core concept, pillars, gameplay loops, player fantasy |
 | 02 | [World & Biomes](docs/02-world-and-biomes.md) | Aurelia (Planet One): 10 biomes, resources, hazards, dungeons, mini-bosses |
-| 03 | [Creature Compendium](docs/03-creature-compendium.md) | All 132 creatures — elements, abilities, evolutions |
+| 03 | [Creature Compendium](docs/03-creature-compendium.md) | All 108 pets — 10 element groups, tiers, and abilities |
 | 04 | [Taming & Bonds](docs/04-taming-and-bonds.md) | Befriending, capture, eggs, loyalty, personalities, evolution |
 | 05 | [Base Building & Automation](docs/05-base-building-and-automation.md) | Settlements, farms, factories, research, creature work assignments |
 | 06 | [Survival Systems](docs/06-survival-systems.md) | Hunger, temperature, oxygen, weather, day/night, crafting |
@@ -32,6 +32,7 @@ It implements: a procedurally generated 2.5D isometric world with 8 biomes, besp
 | 12 | [Android Technical Spec](docs/12-android-technical-spec.md) | Performance targets, graphics tiers, controls, offline mode |
 | 13 | [Visual Style & Audio](docs/13-visual-style-and-audio.md) | Art direction, weather, skies, music, sound design |
 | 14 | [Progression & Economy](docs/14-progression-and-economy.md) | Player levels, tech tree, currencies, difficulty curve |
+| 15 | [Publishing Guide](docs/15-publishing-guide.md) | PWA, Google Play (Capacitor/TWA), and desktop (Electron) shipping routes |
 
 ## The Elevator Pitch
 

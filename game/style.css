@@ -1,0 +1,27 @@
+html,body{margin:0;padding:0;overflow:hidden;background:#0b1020;touch-action:none;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+#game{position:fixed;inset:0;display:block}
+.btn{position:fixed;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);
+  border:2px solid rgba(255,255,255,.35);color:#fff;font-size:26px;display:none;align-items:center;
+  justify-content:center;z-index:5;touch-action:none;-webkit-tap-highlight-color:transparent}
+body.playing .btn{display:flex}
+.btn:active{background:rgba(255,255,255,.32)}
+.btn small{position:absolute;bottom:-16px;font-size:10px;color:rgba(255,255,255,.75);letter-spacing:.5px}
+#bAtk{right:18px;bottom:96px}
+#bUse{right:96px;bottom:34px}
+#bEat{right:18px;bottom:174px}
+#bBld{right:96px;bottom:112px}
+#msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);max-width:86vw;z-index:6;
+  color:#fff;text-shadow:0 1px 3px #000;font-size:15px;text-align:center;pointer-events:none;
+  opacity:0;transition:opacity .3s}
+.overlay{position:fixed;inset:0;z-index:10;background:rgba(6,10,24,.92);color:#e8ecf6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.overlay h1{margin:0 0 6px;font-size:clamp(26px,6vw,44px);letter-spacing:2px;
+  background:linear-gradient(90deg,#7be0a3,#6fc3ff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.overlay h2{margin:0 0 14px;font-weight:400;font-size:14px;color:#9fb0d0}
+.overlay p{max-width:560px;line-height:1.55;font-size:14px;color:#c6d0e4;margin:6px 0}
+.overlay .go{margin-top:18px;padding:12px 34px;font-size:17px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(90deg,#39b06f,#2f8fd6);color:#fff;font-weight:600}
+.overlay .alt{margin-top:10px;background:none;border:1px solid #55617e;color:#9fb0d0;padding:8px 22px;
+  border-radius:999px;font-size:13px;cursor:pointer}
+#keysHint{font-size:12px;color:#8b98b8;margin-top:14px}

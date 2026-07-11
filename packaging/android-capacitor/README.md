@@ -1,6 +1,6 @@
 # Project Genesis — Android Build (Capacitor)
 
-Wraps `prototype/` in a native Android WebView app you can install as an APK
+Wraps `game/` in a native Android WebView app you can install as an APK
 or publish to Google Play as an AAB.
 
 ## Prerequisites

@@ -1,6 +1,6 @@
 # 15 — Publishing Guide (Prototype)
 
-Three routes to ship the prototype in `prototype/`, from zero-effort to store-ready. The game is a single self-contained HTML file with a manifest and service worker, so all three wrap the same build.
+Three routes to ship the game in `game/`, from zero-effort to store-ready. The game is a single self-contained HTML file with a manifest and service worker, so all three wrap the same build.
 
 ## Route 1 — PWA (instant, free)
 
@@ -38,4 +38,4 @@ Signing notes: Windows benefits from a code-signing cert (SmartScreen); macOS re
 - [ ] Icons: 512px master lives at `prototype/icon-512.png` (regenerate at higher fidelity for stores if desired).
 - [ ] Screenshots: capture at 16:9 landscape, day + night + guardian shots demo well.
 - [ ] Privacy policy: one paragraph — no accounts, no analytics, saves in localStorage on device.
-- [ ] Keep `prototype/index.html` the single source of truth; both packagers copy it via their `sync.js`.
+- [ ] Keep `game/` the single source of truth; both packagers copy it via their `sync.js`.

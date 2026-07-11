@@ -1,6 +1,6 @@
 # Project Genesis — Desktop Build (Electron)
 
-Wraps `prototype/` in a desktop app for Windows, macOS, and Linux.
+Wraps `game/` in a desktop app for Windows, macOS, and Linux.
 
 ## Run locally
 

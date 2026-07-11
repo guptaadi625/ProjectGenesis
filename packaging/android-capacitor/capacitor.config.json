@@ -1,0 +1,9 @@
+{
+  "appId": "com.genesisinitiative.projectgenesis",
+  "appName": "Project Genesis",
+  "webDir": "www",
+  "backgroundColor": "#0b1020",
+  "android": {
+    "allowMixedContent": false
+  }
+}

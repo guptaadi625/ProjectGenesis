@@ -1,12 +1,12 @@
-# 15 — Publishing Guide (Prototype)
+# 15 — Publishing Guide
 
-Three routes to ship the game in `game/`, from zero-effort to store-ready. The game is a single self-contained HTML file with a manifest and service worker, so all three wrap the same build.
+Three routes to ship the game in `game/`, from zero-effort to store-ready. The game in `game/` ships with a manifest and service worker, so all three routes wrap the same build.
 
 ## Route 1 — PWA (instant, free)
 
-The prototype is already an installable Progressive Web App: `manifest.webmanifest`, `sw.js` (offline cache), and icons ship next to `index.html`.
+The game is already an installable Progressive Web App: `manifest.webmanifest`, `sw.js` (offline cache), and icons ship next to `index.html`.
 
-1. Host `prototype/` on any HTTPS static host. Easiest: enable **GitHub Pages** on this repo (Settings → Pages → deploy from branch, folder `/prototype` via a `docs/`-style setup or an Actions workflow).
+1. Host `game/` on any HTTPS static host. Easiest: enable **GitHub Pages** on this repo (Settings → Pages) and serve the `game/` folder via an Actions workflow.
 2. Open the URL on an Android phone → Chrome offers **Add to Home Screen** → the game installs with its icon, launches fullscreen landscape, and works offline after first load.
 3. Desktop Chrome/Edge show an install icon in the address bar the same way.
 
@@ -35,7 +35,7 @@ Signing notes: Windows benefits from a code-signing cert (SmartScreen); macOS re
 
 - [ ] Bump a visible version string (start overlay is a good spot).
 - [ ] Test on a real low-end Android phone (thermals, touch targets).
-- [ ] Icons: 512px master lives at `prototype/icon-512.png` (regenerate at higher fidelity for stores if desired).
+- [ ] Icons: 512px master lives at `game/icon-512.png` (regenerate at higher fidelity for stores if desired).
 - [ ] Screenshots: capture at 16:9 landscape, day + night + guardian shots demo well.
 - [ ] Privacy policy: one paragraph — no accounts, no analytics, saves in localStorage on device.
 - [ ] Keep `game/` the single source of truth; both packagers copy it via their `sync.js`.
